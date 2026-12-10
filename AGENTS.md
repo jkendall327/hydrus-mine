@@ -112,7 +112,7 @@ The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
 | `scripts/dev.sh pre-push` | lint, slint check, tests of changed crates | a few minutes |
 | `scripts/dev.sh ui` | the generated UI crates alone, in turn | ~1.5 min per crate that a `.slint` edit touches (~6 min for all) |
 | `DEV_UI=interpreted scripts/dev.sh gui export_files::` | the same GUI tests on the interpreted UI: no UI crates to build | ~30 s after a `.slint` edit, ~10-20 s after a Rust edit |
-| `scripts/dev.sh run [ARGS]` | build and run the desktop client (with `DEV_UI=interpreted`, on the interpreted UI) | |
+| `scripts/dev.sh run STORE` | build and run the desktop client on a store directory (with `DEV_UI=interpreted`, on the interpreted UI) | |
 
 - **Run `scripts/dev.sh slint` after every `.slint` edit**; it reports Slint
   errors in seconds.
@@ -127,12 +127,13 @@ The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
   build use the compiled UI**, which is what counts. What differs:
   - tests run about twice as slowly, and each test thread compiles the
     windows it opens (main.slint ~0.5 s, a dialog ~0.15 s);
-  - a window keeps its file's compiled definition alive, and windows that
-    outlive their test (a callback holding its own window) add up to
-    gigabytes over the suite, so `dev.sh gui` with no filter and `dev.sh
-    pre-push` run the GUI binary one process per test module there, with
-    logs in `target/gui-by-module/`. `HYDRUS_UI_LEAKS=1` names the windows
-    that outlive each test; `HYDRUS_UI_TIMING=1` prints each compile;
+  - a window keeps its file's compiled definition alive (main.slint's is
+    ~150 MB), and the windows that outlive their test (a callback holding
+    its own window; 27 tests have one) add up to gigabytes over the suite,
+    so `dev.sh gui` with no filter and `dev.sh pre-push` run the GUI binary
+    one process per test module there, with logs in
+    `target/gui-by-module/`. `HYDRUS_UI_LEAKS=1` names the windows that
+    outlive each test; `HYDRUS_UI_TIMING=1` prints each compile;
   - it reads the `.slint` files from this checkout by absolute path: a
     binary built on it does not run elsewhere;
   - it does not check what only the compiled crates need (a new window

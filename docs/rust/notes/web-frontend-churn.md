@@ -81,7 +81,7 @@ and callbacks it handles: `window.set_rows(..)`, `window.on_entered(..)`,
 `window.get_input()`. That is already a view-state and actions protocol. The
 interpreted UI shows the seam is real: its build script swaps what is behind
 those methods (generated wrappers of the same names over another backend) and
-`hydrus-gui` and 1,519 of its 1,521 tests neither change nor notice.
+`hydrus-gui` and its 1,521 tests neither change nor notice.
 
 A web bridge would be the same wrappers over a property store mirrored to the
 browser on a WebSocket: a property set in Rust is sent to the page, a
