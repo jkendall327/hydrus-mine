@@ -112,7 +112,9 @@ fn main() {
     let generated = out.join("ui_stock.rs");
     let inputs = slint_build::compile_with_output_path(&entry_file, &generated, config)
         .expect("the UI compiles");
-    for input in inputs {
+    // (not the entry files written above: they are new on every run, which
+    // would make every build rerun this script)
+    for input in inputs.iter().filter(|input| !input.starts_with(&out)) {
         println!("cargo:rerun-if-changed={}", input.display());
     }
     let mut code = std::fs::read_to_string(&generated).expect("the wrappers are readable");
