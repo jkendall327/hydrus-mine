@@ -20,7 +20,7 @@ repository = "https://github.com/jkendall327/hydrus-mine"
 # internal
 hydrus-core = { path = "crates/hydrus-core" }
 hydrus-gui-model = { path = "crates/hydrus-gui-model" }
-hydrus-gui-ui = { path = "generated/hydrus-gui-ui" }
+hydrus-gui-ui = { path = "generated/hydrus-gui-ui", default-features = false }
 hydrus-legacy = { path = "crates/hydrus-legacy" }
 hydrus-parse = { path = "crates/hydrus-parse" }
 hydrus-store = { path = "crates/hydrus-store" }
@@ -194,6 +194,13 @@ overflow-checks = false
 # Cargo strips debuginfo when the *root* of a build has none, so a solo
 # `cargo build -p hydrus-gui-ui` would otherwise differ from the same crates
 # built under hydrus-gui, and their artifacts would not be reused.
+strip = false
+
+# (the interpreted UI's wrappers: 4 MB of generated Rust)
+[profile.dev.package.hydrus-gui-interpreted]
+debug = false
+incremental = false
+opt-level = 0
 strip = false
 
 [profile.dev.package.hydrus-gui-ui-core]

@@ -6,6 +6,14 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = ["compiled-ui"]
+# The Slint UI compiled to Rust (generated/hydrus-gui-ui-*): what ships.
+compiled-ui = ["hydrus-gui-ui/compiled"]
+# The Slint UI interpreted at run time (generated/hydrus-gui-interpreted), an
+# experiment for the local loop: `--no-default-features --features interpreted-ui`.
+interpreted-ui = ["hydrus-gui-ui/interpreted"]
+
 [[bin]]
 name = "hydrus-gui"
 path = "src/main.rs"
