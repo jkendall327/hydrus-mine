@@ -139,6 +139,9 @@ one process again.
 
 ## What was tried and dropped
 
+(An option not tried: making the compiled UI itself smaller by sharing more
+between windows, in `slint-component-reuse.md`.)
+
 - **Slint's live preview as shipped**: over 20 times slower per test (above).
 - **Compiling the whole UI once per thread** instead of a file per window:
   1.6 s per test thread, and killed for memory after 158 tests.
