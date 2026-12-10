@@ -18,13 +18,22 @@ fn exports(ui: &Path, file: &Path) -> (String, Vec<(String, PathBuf)>) {
         let list = &rest[..close];
         rest = &rest[close + 1..];
         // (an `export { A, B }` of the file's own components has no `from`)
-        let Some(from) = rest.trim_start().strip_prefix("from \"") else { continue };
+        let Some(from) = rest.trim_start().strip_prefix("from \"") else {
+            continue;
+        };
         let Some(end) = from.find('"') else { continue };
         let from = ui.join(&from[..end]);
         writeln!(statements, "export {{{list}}} from \"{}\";", from.display()).unwrap();
-        for name in list.split(',').map(str::trim).filter(|name| !name.is_empty()) {
+        for name in list
+            .split(',')
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        {
             // (a renamed export is left to the whole entry file)
-            if name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') {
+            if name
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+            {
                 names.push((name.to_owned(), from.clone()));
             }
         }
@@ -65,15 +74,26 @@ fn main() {
     let mut sources: Vec<PathBuf> = std::fs::read_dir(&ui)
         .expect("the ui directory is readable")
         .filter_map(|file| file.ok().map(|file| file.path()))
-        .filter(|path| path.extension().is_some_and(|extension| extension == "slint"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "slint")
+        })
         .collect();
     sources.sort();
     for source in &sources {
         let text = std::fs::read_to_string(source).expect("a .slint file is readable");
         for line in text.lines() {
             if let Some(global) = line.strip_prefix("export global ") {
-                let name = global.split_whitespace().next().expect("a global has a name");
-                writeln!(globals, "export {{ {name} }} from \"{}\";", source.display()).unwrap();
+                let name = global
+                    .split_whitespace()
+                    .next()
+                    .expect("a global has a name");
+                writeln!(
+                    globals,
+                    "export {{ {name} }} from \"{}\";",
+                    source.display()
+                )
+                .unwrap();
             }
         }
     }
@@ -86,13 +106,25 @@ fn main() {
     );
     for (name, file) in &files {
         let window = windows.join(format!("{name}.slint"));
-        let text = format!("export {{ {name} }} from \"{}\";\n{globals}", file.display());
+        let text = format!(
+            "export {{ {name} }} from \"{}\";\n{globals}",
+            file.display()
+        );
         std::fs::write(&window, text).expect("a window's entry file is written");
-        writeln!(table, "        {name:?} => {:?},", window.display().to_string()).unwrap();
+        writeln!(
+            table,
+            "        {name:?} => {:?},",
+            window.display().to_string()
+        )
+        .unwrap();
     }
     table.push_str("        _ => return None,\n    })\n}\n");
-    writeln!(table, "pub(crate) const MAIN: &str = {:?};", ui.join("main.slint").display().to_string())
-        .unwrap();
+    writeln!(
+        table,
+        "pub(crate) const MAIN: &str = {:?};",
+        ui.join("main.slint").display().to_string()
+    )
+    .unwrap();
     std::fs::write(out.join("files.rs"), table).expect("the table of files is written");
 
     // SAFETY: nothing else in this build script reads the environment
@@ -128,12 +160,27 @@ fn main() {
             "sp :: Weak < :: core :: cell :: RefCell < crate :: live :: LiveReloadingComponent >>",
             "crate :: live :: WeakHandle",
         ),
-        ("sp :: Rc :: clone (& component . 0)", "component . 0 . clone ()"),
-        ("sp :: Rc :: downgrade (& self . 0)", "self . 0 . downgrade ()"),
+        (
+            "sp :: Rc :: clone (& component . 0)",
+            "component . 0 . clone ()",
+        ),
+        (
+            "sp :: Rc :: downgrade (& self . 0)",
+            "self . 0 . downgrade ()",
+        ),
+        // (a property read through `live::read`, which gives the same model
+        // for the same model, as a compiled window does)
+        (
+            ":: core :: convert :: TryFrom :: try_from (self . 0 . borrow () . get_property (",
+            "crate :: live :: read (& self . 0 , (",
+        ),
     ] {
         assert!(code.contains(from), "the generated wrappers have `{from}`");
         code = code.replace(from, to);
     }
-    assert!(!code.contains("RefCell < crate :: live"), "every handle was replaced");
+    assert!(
+        !code.contains("RefCell < crate :: live"),
+        "every handle was replaced"
+    );
     std::fs::write(out.join("ui.rs"), code).expect("the wrappers are written");
 }

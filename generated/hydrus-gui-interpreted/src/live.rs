@@ -23,6 +23,39 @@ include!(concat!(env!("OUT_DIR"), "/files.rs"));
 thread_local! {
     /// The files compiled so far (definitions are not `Send`).
     static COMPILED: RefCell<HashMap<PathBuf, CompilationResult>> = RefCell::new(HashMap::new());
+    /// Every window this thread made, to say which outlive it.
+    static MADE: Made = const { Made(RefCell::new(Vec::new())) };
+}
+
+/// The windows a thread made. With `HYDRUS_UI_LEAKS` set, the ones still
+/// alive as the thread ends are named on stderr: nothing holds a window then
+/// but a cycle (a callback that keeps its own window, say), and a window
+/// kept that way keeps its file's compiled definition too.
+struct Made(RefCell<Vec<(String, slint::Weak<ComponentInstance>)>>);
+
+impl Drop for Made {
+    fn drop(&mut self) {
+        if std::env::var_os("HYDRUS_UI_LEAKS").is_none() {
+            return;
+        }
+        let made = self.0.get_mut();
+        let mut alive: Vec<&str> = made
+            .iter()
+            .filter(|(_, window)| window.upgrade().is_some())
+            .map(|(name, _)| name.as_str())
+            .collect();
+        if !alive.is_empty() {
+            alive.sort_unstable();
+            let thread = std::thread::current();
+            eprintln!(
+                "interpreted ui: {} of {} windows outlive {}: {}",
+                alive.len(),
+                made.len(),
+                thread.name().unwrap_or("their thread"),
+                alive.join(", ")
+            );
+        }
+    }
 }
 
 fn compiled(compiler: &Compiler, file: &PathBuf) -> Result<CompilationResult, PlatformError> {
@@ -53,6 +86,67 @@ fn compiled(compiler: &Compiler, file: &PathBuf) -> Result<CompilationResult, Pl
     Ok(result)
 }
 
+/// What reading a model property last gave, by window and property.
+type ReadModels = HashMap<(usize, String), ReadModel>;
+
+struct ReadModel {
+    window: slint::Weak<ComponentInstance>,
+    /// The interpreter's model the typed one was made from.
+    source: slint::ModelRc<Value>,
+    /// The `ModelRc<T>` given for it.
+    typed: Box<dyn std::any::Any>,
+}
+
+thread_local! {
+    static READ_MODELS: RefCell<ReadModels> = RefCell::new(HashMap::new());
+}
+
+/// A property's value as the Rust type the wrapper gives.
+///
+/// A model the .slint side made (a default, a literal) has no Rust model
+/// behind it, and the interpreter's conversion wraps it anew on every read,
+/// so two reads of an unchanged property would differ where a compiled
+/// window's are the same model. The model given is kept until the property
+/// holds another.
+pub fn read<T: TryFrom<Value> + Clone + 'static>(
+    handle: &Handle,
+    name: &str,
+) -> Result<T, T::Error> {
+    let value = handle.get_property(name);
+    let Value::Model(source) = &value else {
+        return T::try_from(value);
+    };
+    let source = source.clone();
+    let key = (
+        std::ptr::from_ref(handle.0.window()) as usize,
+        name.to_owned(),
+    );
+    let kept = READ_MODELS.with(|read| {
+        read.borrow()
+            .get(&key)
+            .filter(|kept| kept.source == source && kept.window.upgrade().is_some())
+            .and_then(|kept| kept.typed.downcast_ref::<T>().cloned())
+    });
+    if let Some(typed) = kept {
+        return Ok(typed);
+    }
+    let typed = T::try_from(value)?;
+    READ_MODELS.with(|read| {
+        let mut read = read.borrow_mut();
+        // (windows come and go: forget the closed ones' as the table grows)
+        if read.len() >= 512 {
+            read.retain(|_, kept| kept.window.upgrade().is_some());
+        }
+        let kept = ReadModel {
+            window: handle.0.as_weak(),
+            source,
+            typed: Box::new(typed.clone()),
+        };
+        read.insert(key, kept);
+    });
+    Ok(typed)
+}
+
 /// The generator's name for what makes a window; see [`Handle`].
 pub struct LiveReloadingComponent;
 
@@ -68,13 +162,21 @@ impl LiveReloadingComponent {
         let own = PathBuf::from(file_of(name).unwrap_or(MAIN));
         let definition = match compiled(&compiler, &own)?.component(name) {
             Some(definition) => definition,
-            None => compiled(&compiler, &entry_file)?.component(name).ok_or_else(
-                || -> PlatformError {
+            None => compiled(&compiler, &entry_file)?
+                .component(name)
+                .ok_or_else(|| -> PlatformError {
                     format!("No component {name} in {}", entry_file.display()).into()
-                },
-            )?,
+                })?,
         };
-        Ok(Handle(definition.create()?))
+        let instance = definition.create()?;
+        if std::env::var_os("HYDRUS_UI_LEAKS").is_some() {
+            MADE.with(|made| {
+                made.0
+                    .borrow_mut()
+                    .push((name.to_owned(), instance.as_weak()))
+            });
+        }
+        Ok(Handle(instance))
     }
 }
 
@@ -118,11 +220,15 @@ impl Handle {
     }
 
     pub fn get_property(&self, name: &str) -> Value {
-        self.0.get_property(name).unwrap_or_else(|e| panic!("Cannot get property {name}: {e}"))
+        self.0
+            .get_property(name)
+            .unwrap_or_else(|e| panic!("Cannot get property {name}: {e}"))
     }
 
     pub fn invoke(&self, name: &str, args: &[Value]) -> Value {
-        self.0.invoke(name, args).unwrap_or_else(|e| panic!("Cannot invoke callback {name}: {e}"))
+        self.0
+            .invoke(name, args)
+            .unwrap_or_else(|e| panic!("Cannot invoke callback {name}: {e}"))
     }
 
     pub fn set_callback(&self, name: &str, callback: Rc<dyn Fn(&[Value]) -> Value + 'static>) {
