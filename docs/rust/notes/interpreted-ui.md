@@ -130,7 +130,10 @@ about 1,420 tests (2026-12-10). So most of the growth is not these windows:
 glibc's per-thread arenas roughly double what is held (before the fixes, the
 first 260 tests peaked at 9.4 GB by default, 4.6 GB with
 `MALLOC_ARENA_MAX=4` and 3.6 GB with `MALLOC_ARENA_MAX=1`; compiled, the same
-tests peak at 1.0 GB). So `dev.sh gui` (no filter) and `dev.sh pre-push` run
+tests peak at 1.0 GB). One arena is not a way out: after the fixes the whole
+suite in one process with `MALLOC_ARENA_MAX=1` had run only about 250 tests
+in ten minutes, at 2.7 GB and rising (the per-module run finishes all 1,521
+in thirteen), and was stopped. What else grows has not been found. So `dev.sh gui` (no filter) and `dev.sh pre-push` run
 the GUI binary one process per test module on the interpreted UI, four at a
 time, with each module's output in `target/gui-by-module/`. A filtered run
 (`dev.sh gui manage_urls::`) is one process as before.
