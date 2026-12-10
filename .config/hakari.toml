@@ -24,3 +24,12 @@ platforms = [
 
 # Write out exact versions rather than a semver range. (Defaults to false.)
 # exact-versions = true
+
+# The interpreted UI (`DEV_UI=interpreted`, hydrus-gui's `interpreted-ui`
+# feature) is an optional build for the local loop. Left in, its Slint
+# interpreter and compiler would become dependencies of every crate through the
+# workspace-hack.
+[traversal-excludes]
+third-party = [
+    { name = "hydrus-gui-interpreted", path = "generated/hydrus-gui-interpreted" },
+]

@@ -1,6 +1,7 @@
 //! Compiles every window in one entry file with Slint's live-preview
 //! generator: thin typed wrappers over the interpreter, not the UI as Rust.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -41,6 +42,79 @@ fn exports(ui: &Path, file: &Path) -> (String, Vec<(String, PathBuf)>) {
     (statements, names)
 }
 
+/// `main.slint`'s exports as one statement, without the components that are
+/// not windows: those are exported for the compiled UI's library
+/// (`@hydrus_ui_core`), and Slint warns about each one an entry file exports.
+fn main_exports(ui: &Path) -> String {
+    let main = ui.join("main.slint");
+    let source = std::fs::read_to_string(&main).expect("main.slint is readable");
+    let mut names: Vec<String> = Vec::new();
+    let mut rest = source.as_str();
+    while let Some(at) = rest.find("export {") {
+        rest = &rest[at + "export {".len()..];
+        let Some(close) = rest.find('}') else { break };
+        names.extend(rest[..close].split(',').map(|name| name.trim().to_owned()));
+        rest = &rest[close + 1..];
+    }
+    // what each component in the UI inherits ("" for nothing)
+    let mut bases: HashMap<String, Vec<String>> = HashMap::new();
+    for file in std::fs::read_dir(ui).expect("the ui directory is readable") {
+        let path = file.expect("a ui directory entry is readable").path();
+        if path
+            .extension()
+            .is_none_or(|extension| extension != "slint")
+        {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).expect("a .slint file is readable");
+        for line in text.lines() {
+            let exported = line.strip_prefix("export ");
+            let mut words = exported.unwrap_or(line).split_whitespace();
+            let kind = words.next();
+            let Some(name) = words.next().map(|name| name.trim_end_matches('{')) else {
+                continue;
+            };
+            if kind == Some("component") {
+                let base = match words.next() {
+                    Some("inherits") => words.next().unwrap_or("").trim_end_matches('{'),
+                    _ => "",
+                };
+                bases
+                    .entry(name.to_owned())
+                    .or_default()
+                    .push(base.to_owned());
+            } else if path == main
+                && exported.is_some()
+                && matches!(kind, Some("struct" | "enum" | "global"))
+            {
+                names.push(name.to_owned());
+            }
+            if path == main && exported.is_some() && kind == Some("component") {
+                names.push(name.to_owned());
+            }
+        }
+    }
+    fn is_window(name: &str, bases: &HashMap<String, Vec<String>>, depth: usize) -> bool {
+        match bases.get(name) {
+            None => matches!(name, "Window" | "Dialog"),
+            Some(of) => depth < 16 && of.iter().any(|base| is_window(base, bases, depth + 1)),
+        }
+    }
+    names.retain(|name| !name.is_empty());
+    assert!(
+        names.iter().all(|name| !name.contains(char::is_whitespace)),
+        "main.slint renames an export, which this script does not follow: {names:?}"
+    );
+    names.retain(|name| !bases.contains_key(name) || is_window(name, &bases, 0));
+    names.sort();
+    names.dedup();
+    format!(
+        "export {{ {} }} from \"{}\";\n",
+        names.join(", "),
+        main.display()
+    )
+}
+
 fn main() {
     let manifest = PathBuf::from(
         std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo sets the manifest directory"),
@@ -49,7 +123,7 @@ fn main() {
         .join("../../crates/hydrus-gui/ui")
         .canonicalize()
         .expect("the ui directory exists");
-    let mut entry = format!("export * from \"{}\";\n", ui.join("main.slint").display());
+    let mut entry = main_exports(&ui);
     let mut groups: Vec<PathBuf> = std::fs::read_dir(&ui)
         .expect("the ui directory is readable")
         .filter_map(|file| file.ok().map(|file| file.path()))

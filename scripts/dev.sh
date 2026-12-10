@@ -13,7 +13,8 @@
 #   scripts/dev.sh pre-push         lint the changed crates, slint check, test the
 #                                   changed crates; the GUI crate's whole suite
 #                                   if it (or anything it uses) changed
-#   scripts/dev.sh run [ARGS...]    build and run the desktop client
+#   scripts/dev.sh run STORE        build and run the desktop client (and the
+#                                   hydrus program it starts) on a store directory
 #
 # Why the UI crates are built on their own: the UI is ~87 MB of generated Rust,
 # split over several crates (generated/hydrus-gui-ui-core, -options,
@@ -232,6 +233,9 @@ case "${1:-}" in
   run)
     shift
     build_ui
+    # (the client starts `hydrus serve`, the program beside it, for downloads,
+    # subscriptions, folders and the Client API)
+    cargo_ build -p hydrus-cli
     cargo_ run -p hydrus-gui "${ui_flags[@]}" -- "$@"
     ;;
   lint)
