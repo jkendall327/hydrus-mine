@@ -4,23 +4,32 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-/// The `export { .. } from "file.slint";` statements of a group file, with
-/// the file made absolute (the entry file lives in the build directory).
-fn exports(ui: &Path, group: &Path) -> String {
-    let source = std::fs::read_to_string(group).expect("a group file is readable");
-    let mut out = String::new();
+/// The `export { .. } from "file.slint";` statements of a file: each as
+/// written but with the file made absolute (the entry file lives in the
+/// build directory), and the names it exports with the file they are in.
+fn exports(ui: &Path, file: &Path) -> (String, Vec<(String, PathBuf)>) {
+    let source = std::fs::read_to_string(file).expect("a .slint file is readable");
+    let mut statements = String::new();
+    let mut names = Vec::new();
     let mut rest = source.as_str();
     while let Some(at) = rest.find("export {") {
-        let statement = &rest[at..];
-        let end = statement.find(';').expect("an export statement ends");
-        let statement = &statement[..=end];
-        if let Some((names, file)) = statement.split_once(" from \"") {
-            let file = file.trim_end_matches("\";");
-            writeln!(out, "{names} from \"{}\";", ui.join(file).display()).unwrap();
+        rest = &rest[at + "export {".len()..];
+        let Some(close) = rest.find('}') else { break };
+        let list = &rest[..close];
+        rest = &rest[close + 1..];
+        // (an `export { A, B }` of the file's own components has no `from`)
+        let Some(from) = rest.trim_start().strip_prefix("from \"") else { continue };
+        let Some(end) = from.find('"') else { continue };
+        let from = ui.join(&from[..end]);
+        writeln!(statements, "export {{{list}}} from \"{}\";", from.display()).unwrap();
+        for name in list.split(',').map(str::trim).filter(|name| !name.is_empty()) {
+            // (a renamed export is left to the whole entry file)
+            if name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') {
+                names.push((name.to_owned(), from.clone()));
+            }
         }
-        rest = &rest[at + end..];
     }
-    out
+    (statements, names)
 }
 
 fn main() {
@@ -38,13 +47,53 @@ fn main() {
         .filter(|path| path.to_string_lossy().ends_with("_group.slint"))
         .collect();
     groups.sort();
+    // Where each window is: the interpreter compiles a window's own file
+    // (0.1-0.5 s) rather than the whole UI (~2 s) when one is made.
+    let (_, mut files) = exports(&ui, &ui.join("main.slint"));
     for group in &groups {
         println!("cargo:rerun-if-changed={}", group.display());
-        entry.push_str(&exports(&ui, group));
+        let (statements, names) = exports(&ui, group);
+        entry.push_str(&statements);
+        files.extend(names);
     }
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo sets the output directory"));
     let entry_file = out.join("live_all.slint");
     std::fs::write(&entry_file, entry).expect("the entry file is written");
+    // The globals the Rust side reaches through a window: the interpreter
+    // gives only those its entry file exports.
+    let mut globals = String::from("export { Palette } from \"std-widgets.slint\";\n");
+    let mut sources: Vec<PathBuf> = std::fs::read_dir(&ui)
+        .expect("the ui directory is readable")
+        .filter_map(|file| file.ok().map(|file| file.path()))
+        .filter(|path| path.extension().is_some_and(|extension| extension == "slint"))
+        .collect();
+    sources.sort();
+    for source in &sources {
+        let text = std::fs::read_to_string(source).expect("a .slint file is readable");
+        for line in text.lines() {
+            if let Some(global) = line.strip_prefix("export global ") {
+                let name = global.split_whitespace().next().expect("a global has a name");
+                writeln!(globals, "export {{ {name} }} from \"{}\";", source.display()).unwrap();
+            }
+        }
+    }
+    // An entry file for each window: the window from its own file, and the globals.
+    let windows = out.join("windows");
+    std::fs::create_dir_all(&windows).expect("the windows directory is made");
+    let mut table = String::from(
+        "/// The entry file of a window that is not in main.slint itself.\n\
+         pub(crate) fn file_of(component: &str) -> Option<&'static str> {\n    Some(match component {\n",
+    );
+    for (name, file) in &files {
+        let window = windows.join(format!("{name}.slint"));
+        let text = format!("export {{ {name} }} from \"{}\";\n{globals}", file.display());
+        std::fs::write(&window, text).expect("a window's entry file is written");
+        writeln!(table, "        {name:?} => {:?},", window.display().to_string()).unwrap();
+    }
+    table.push_str("        _ => return None,\n    })\n}\n");
+    writeln!(table, "pub(crate) const MAIN: &str = {:?};", ui.join("main.slint").display().to_string())
+        .unwrap();
+    std::fs::write(out.join("files.rs"), table).expect("the table of files is written");
 
     // SAFETY: nothing else in this build script reads the environment
     // concurrently.
@@ -54,18 +103,35 @@ fn main() {
     let config = slint_build::CompilerConfiguration::new().with_library_paths(
         std::collections::HashMap::from([("hydrus_ui_core".to_string(), ui.join("main.slint"))]),
     );
-    // The generator writes each window as a wrapper over
-    // `slint::private_unstable_api::..::live_preview::LiveReloadingComponent`,
-    // which compiles the whole UI again for every window made and watches its
-    // files. `crate::live` has the same interface, compiling once per thread.
+    // The generator writes each window as a wrapper over an
+    // `Rc<RefCell<LiveReloadingComponent>>` of Slint's own, which compiles the
+    // whole UI again for every window made, watches its files, and is not
+    // kept by its window while that is shown (a compiled window is).
+    // `crate::live` has what the wrappers call, on the interpreter's own
+    // handle: compiled once per thread, and kept as a compiled window is.
     let generated = out.join("ui_stock.rs");
     let inputs = slint_build::compile_with_output_path(&entry_file, &generated, config)
         .expect("the UI compiles");
     for input in inputs {
         println!("cargo:rerun-if-changed={}", input.display());
     }
-    let code = std::fs::read_to_string(&generated).expect("the generated wrappers are readable");
-    assert!(code.contains("sp :: live_preview ::"), "the live-preview generator ran");
-    std::fs::write(out.join("ui.rs"), code.replace("sp :: live_preview ::", "crate :: live ::"))
-        .expect("the wrappers are written");
+    let mut code = std::fs::read_to_string(&generated).expect("the wrappers are readable");
+    for (from, to) in [
+        ("sp :: live_preview ::", "crate :: live ::"),
+        (
+            "sp :: Rc < :: core :: cell :: RefCell < crate :: live :: LiveReloadingComponent >>",
+            "crate :: live :: Handle",
+        ),
+        (
+            "sp :: Weak < :: core :: cell :: RefCell < crate :: live :: LiveReloadingComponent >>",
+            "crate :: live :: WeakHandle",
+        ),
+        ("sp :: Rc :: clone (& component . 0)", "component . 0 . clone ()"),
+        ("sp :: Rc :: downgrade (& self . 0)", "self . 0 . downgrade ()"),
+    ] {
+        assert!(code.contains(from), "the generated wrappers have `{from}`");
+        code = code.replace(from, to);
+    }
+    assert!(!code.contains("RefCell < crate :: live"), "every handle was replaced");
+    std::fs::write(out.join("ui.rs"), code).expect("the wrappers are written");
 }
