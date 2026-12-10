@@ -104,38 +104,36 @@ another shows the heap climbing to 150-330 MB in each test and falling back to
 2-3 MB when its thread ends, with 3 MB left at exit. Nothing leaks in the
 interpreter or the wrappers.
 
-What grows is tests that leave a window alive. A window whose callback holds
-a strong handle to itself (or to its parent) is never dropped; compiled that
-loses the window's own state, interpreted it keeps the definition too, and
-the main window's if it holds that. `database_locations_menu`'s ten tests, eight of
-which leave windows, take one process from 370 MB to 1,019 MB.
-`HYDRUS_UI_LEAKS=1` prints, at the end of each test, the windows made on its
-thread that are still alive. Over the suite 27 tests leave one, of 13 kinds:
+What grows is, in part, tests that leave a window alive. A window whose
+callback holds a strong handle to itself (or to its parent, or to the slot
+that holds it) is never dropped; compiled that loses the window's own state,
+interpreted it keeps the definition too, and the main window's if it holds
+that. `HYDRUS_UI_LEAKS=1` prints, at the end of each test, the windows made on
+its thread that are still alive.
 
-| Window | Tests |
-|---|---|
-| `FormulaWindow` | 10 |
-| `ChoiceButtonsWindow` | 10 |
-| `DatabaseLocationsWindow` | 9 |
-| `TagFilterWindow` | 7 |
-| `ParserEditWindow` | 6 |
-| `MainWindow` | 6 |
-| `ParserListWindow` | 5 |
-| `GranularityWindow`, `ClientApiKeysWindow` | 3 each |
-| `SimpleFormulaeWindow`, `LocationMaxSizeWindow`, `EditValueWindow`, `EditApiPermissionsWindow` | 1 each |
+Over the suite 27 tests left one. The client's own cycles among them are fixed:
+the locations window, its granularity window and their questions and editors
+held the slots that hold them; the access key list and its permissions editor
+held review services' slots; a tag filter editor held its owner's slot. Each
+now holds what holds it weakly. Thirteen tests still leave windows, and in
+each the test, not the client, keeps them:
 
-These are leaks in the client too (each open of such a dialog is never
-freed), small when compiled.
+| Window | Tests | Why |
+|---|---|---|
+| `FormulaWindow`, `ParserEditWindow`, `ParserListWindow`, `SimpleFormulaeWindow` | 6 | the test owns the editor's slots and ends with the editor open; the client's owners cancel their children as they close, and the binding's teardown retires the slots (`bound_teardown`) |
+| `MainWindow` | 6 (`shell_popups`) | the test forgets the headless collector, so the shown main window is never hidden |
+| `ChoiceButtonsWindow` | 1 (`duplicates_lane_page`) | `let Opened { ui, bound, .. }` drops the collector at once, so the messages left shown are never hidden |
 
-In one process with libtest's four threads the suite was killed at 13.9 GB.
-glibc's per-thread arenas roughly double what the leaks hold: the first 260
-tests peak at 9.4 GB by default, 4.6 GB with `MALLOC_ARENA_MAX=4` and 3.6 GB
-with `MALLOC_ARENA_MAX=1`; compiled, the same tests peak at 1.0 GB. So
-`dev.sh gui` (no filter) and `dev.sh pre-push` run the GUI binary one process
-per test module on the interpreted UI, four at a time, with each module's
-output in `target/gui-by-module/`. A filtered run (`dev.sh gui manage_urls::`)
-is one process as before. Fixing the 13 windows would let the suite run in
-one process again.
+In one process with libtest's four threads the suite was killed at 13.9 GB
+after about 1,000 tests; with the client's cycles fixed it still is, after
+about 1,420 tests (2026-12-10). So most of the growth is not these windows:
+glibc's per-thread arenas roughly double what is held (before the fixes, the
+first 260 tests peaked at 9.4 GB by default, 4.6 GB with
+`MALLOC_ARENA_MAX=4` and 3.6 GB with `MALLOC_ARENA_MAX=1`; compiled, the same
+tests peak at 1.0 GB). So `dev.sh gui` (no filter) and `dev.sh pre-push` run
+the GUI binary one process per test module on the interpreted UI, four at a
+time, with each module's output in `target/gui-by-module/`. A filtered run
+(`dev.sh gui manage_urls::`) is one process as before.
 
 ## What was tried and dropped
 

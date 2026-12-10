@@ -128,8 +128,9 @@ The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
   - tests run about twice as slowly, and each test thread compiles the
     windows it opens (main.slint ~0.5 s, a dialog ~0.15 s);
   - a window keeps its file's compiled definition alive (main.slint's is
-    ~150 MB), and the windows that outlive their test (a callback holding
-    its own window; 27 tests have one) add up to gigabytes over the suite,
+    ~150 MB), and over the suite what the tests leave (13 tests still
+    leave windows, of their own making) and glibc's per-thread arenas add up
+    to more than a 16 GB machine holds,
     so `dev.sh gui` with no filter and `dev.sh pre-push` run the GUI binary
     one process per test module there, with logs in
     `target/gui-by-module/`. `HYDRUS_UI_LEAKS=1` names the windows that
