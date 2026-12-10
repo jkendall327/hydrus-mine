@@ -88,32 +88,38 @@ pub(crate) fn open(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>) {
     window.set_intro(model::INTRO.into());
     window.set_offline_label(model::OFFLINE.into());
     show(&window, store);
+    // (its own callbacks hold the slots weakly: the slots hold the window)
     window.on_action({
-        let (store, slots, changed) = (store.clone(), slots.clone(), changed.clone());
+        let (store, slots, changed) = (store.clone(), Rc::downgrade(slots), changed.clone());
         let ended = ended.clone();
         move |action| {
             if action == "close" {
                 ended.accept();
-            } else {
+            } else if let Some(slots) = slots.upgrade() {
                 act(&store, &slots, &changed, action.as_str());
             }
         }
     });
     // (its questions are modal over it)
     ended.modal_child({
-        let slots = slots.clone();
+        let slots = Rc::downgrade(slots);
         move || {
-            slots
-                .borrow()
-                .question
-                .as_ref()
-                .is_some_and(|q| q.window().is_visible())
+            slots.upgrade().is_some_and(|slots| {
+                slots
+                    .borrow()
+                    .question
+                    .as_ref()
+                    .is_some_and(|q| q.window().is_visible())
+            })
         }
     });
     // (whatever ends it, through the dialog helper)
     ended.on_closed({
-        let slots = slots.clone();
+        let slots = Rc::downgrade(slots);
         move || {
+            let Some(slots) = slots.upgrade() else {
+                return;
+            };
             let question = {
                 let mut slot = slots.borrow_mut();
                 slot.window = None;
@@ -166,7 +172,8 @@ fn act(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>, action: &str) 
     };
     if folder {
         let (title, message, yes, no) = model::folder_ready();
-        let (store, slots_after) = (store.clone(), slots.clone());
+        // (the questions are kept in the slots: they hold them weakly)
+        let (store, slots_after) = (store.clone(), Rc::downgrade(slots));
         ask(
             slots,
             title,
@@ -174,6 +181,9 @@ fn act(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>, action: &str) 
             yes,
             no,
             Box::new(move || {
+                let Some(slots_after) = slots_after.upgrade() else {
+                    return;
+                };
                 let Some(path) = crate::pick(crate::Pick::Folder, model::PICK_FOLDER)
                     .into_iter()
                     .next()
@@ -181,7 +191,7 @@ fn act(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>, action: &str) 
                     return;
                 };
                 let (title, question) = model::folder_check(granularity::estimate(&path), from, to);
-                let slots_go = slots_after.clone();
+                let slots_go = Rc::downgrade(&slots_after);
                 ask(
                     &slots_after,
                     title,
@@ -189,6 +199,9 @@ fn act(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>, action: &str) 
                     "yes",
                     "no",
                     Box::new(move || {
+                        let Some(slots_go) = slots_go.upgrade() else {
+                            return;
+                        };
                         run(
                             &store,
                             &slots_go,
@@ -203,14 +216,18 @@ fn act(store: &Arc<Store>, slots: &Slots, changed: &Rc<dyn Fn()>, action: &str) 
         );
     } else {
         let (title, message, yes, no) = model::client_question(from);
-        let (store, slots_after, changed) = (store.clone(), slots.clone(), changed.clone());
+        let (store, slots_after, changed) = (store.clone(), Rc::downgrade(slots), changed.clone());
         ask(
             slots,
             title,
             &message,
             yes,
             no,
-            Box::new(move || run(&store, &slots_after, changed, Job::Client, from, to)),
+            Box::new(move || {
+                if let Some(slots_after) = slots_after.upgrade() {
+                    run(&store, &slots_after, changed, Job::Client, from, to);
+                }
+            }),
         );
     }
 }

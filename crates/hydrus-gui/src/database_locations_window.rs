@@ -324,9 +324,14 @@ pub(crate) fn open(
             }
         }
     });
+    // (its own callbacks hold the slots weakly: the slots hold the window)
     window.on_action({
-        let (state, refresh, slots) = (state.clone(), refresh.clone(), slots.clone());
-        move |action| act(&state, &refresh, &slots, action.as_str())
+        let (state, refresh, slots) = (state.clone(), refresh.clone(), Rc::downgrade(slots));
+        move |action| {
+            if let Some(slots) = slots.upgrade() {
+                act(&state, &refresh, &slots, action.as_str());
+            }
+        }
     });
     window.on_close_window({
         let ended = ended.clone();
@@ -334,8 +339,11 @@ pub(crate) fn open(
     });
     // (its max size, run time and custom time windows are modal children)
     ended.modal_child({
-        let slots = slots.clone();
+        let slots = Rc::downgrade(slots);
         move || {
+            let Some(slots) = slots.upgrade() else {
+                return false;
+            };
             let slot = slots.borrow();
             slot.max_size
                 .as_ref()
@@ -352,13 +360,21 @@ pub(crate) fn open(
     });
     // (and "manage granularity", a `DialogNullipotent` it opens)
     ended.modal_child({
-        let slots = slots.clone();
-        move || crate::granularity_window::is_open(&slots.borrow().granularity)
+        let slots = Rc::downgrade(slots);
+        move || {
+            slots.upgrade().is_some_and(|slots| {
+                crate::granularity_window::is_open(&slots.borrow().granularity)
+            })
+        }
     });
     // (whatever ends it, through the dialog helper)
     ended.on_closed({
-        let slots = slots.clone();
-        move || close(&slots)
+        let slots = Rc::downgrade(slots);
+        move || {
+            if let Some(slots) = slots.upgrade() {
+                close(&slots);
+            }
+        }
     });
     show(&window, &state.borrow());
     window.show()?;
@@ -607,7 +623,8 @@ fn rebalance(state: &Rc<RefCell<State>>, slots: &Slots) {
         warn(slots, &model::missing_path_warning(&path));
         return;
     }
-    let (state_after, slots_after) = (state.clone(), slots.clone());
+    // (the question is kept in the slots: it holds them weakly)
+    let (state_after, slots_after) = (state.clone(), Rc::downgrade(slots));
     let chooser = crate::choice_buttons::open(
         &crate::choice_buttons::Ask {
             title: "Are you sure?",
@@ -619,7 +636,7 @@ fn rebalance(state: &Rc<RefCell<State>>, slots: &Slots) {
             no_label: "forget it",
         },
         move |choice| {
-            let Some(i) = choice else {
+            let (Some(i), Some(slots_after)) = (choice, slots_after.upgrade()) else {
                 return;
             };
             match model::RUNTIMES.get(i).map(|(_, s)| *s) {
@@ -649,10 +666,11 @@ fn custom_runtime(state: &Rc<RefCell<State>>, slots: &Slots) {
     window.set_value(120);
     window.on_apply({
         let weak = window.as_weak();
-        let (state, slots) = (state.clone(), slots.clone());
+        // (it is kept in the slots: it holds them weakly)
+        let (state, slots) = (state.clone(), Rc::downgrade(slots));
         let ended = ended.clone();
         move || {
-            if let Some(w) = weak.upgrade() {
+            if let (Some(w), Some(slots)) = (weak.upgrade(), slots.upgrade()) {
                 let minutes = i64::from(w.get_value());
                 ended.accept();
                 start(&state, &slots, Some(minutes * 60));

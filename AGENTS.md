@@ -28,7 +28,8 @@ Read first:
    leaves (`docs/rust/tracking/README.md` has the index). Branch from
    `master`: `claude/issue-<n>-<slug>` or `codex/issue-<n>-<slug>`.
 2. **Set up** (a fresh container): `git fetch origin master`; start
-   `scripts/dev.sh ui` in the background (first build 15-25 minutes); run
+   `scripts/dev.sh ui` in the background (first build 15-25 minutes; not
+   needed while you work on the interpreted UI, see below); run
    `scripts/setup-oracle.sh` (~3 minutes) so you can run the reference.
 3. **Work in slices** (one dialog's list, one button's questions), each its
    own commit:
@@ -110,9 +111,36 @@ The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
 | `scripts/dev.sh lint [CRATE...]` | rustfmt + strict Clippy (default: changed crates) | ~15-60 s |
 | `scripts/dev.sh pre-push` | lint, slint check, tests of changed crates | a few minutes |
 | `scripts/dev.sh ui` | the generated UI crates alone, in turn | ~1.5 min per crate that a `.slint` edit touches (~6 min for all) |
+| `DEV_UI=interpreted scripts/dev.sh gui export_files::` | the same GUI tests on the interpreted UI: no UI crates to build | ~30 s after a `.slint` edit, ~10-20 s after a Rust edit |
+| `scripts/dev.sh run STORE` | build and run the desktop client on a store directory (with `DEV_UI=interpreted`, on the interpreted UI) | |
 
 - **Run `scripts/dev.sh slint` after every `.slint` edit**; it reports Slint
   errors in seconds.
+- **The interpreted UI, for the loop: `DEV_UI=interpreted`** before any
+  `dev.sh` command. `hydrus-gui` is then built with its `interpreted-ui`
+  feature on `generated/hydrus-gui-interpreted`: Slint's interpreter reads the
+  `.slint` files at run time, behind 4 MB of wrappers with the generated
+  types' names and methods, so the same Rust and the same tests build on it
+  unchanged and no UI crate is compiled (a `.slint` edit costs ~30 s through
+  to the test binary, not 2-6 minutes; a fresh container needs no
+  `dev.sh ui`). Use it to write and iterate; **CI, releases and the default
+  build use the compiled UI**, which is what counts. What differs:
+  - tests run about twice as slowly, and each test thread compiles the
+    windows it opens (main.slint ~0.5 s, a dialog ~0.15 s);
+  - a window keeps its file's compiled definition alive (main.slint's is
+    ~150 MB), and over the suite what the tests leave (13 tests still
+    leave windows, of their own making) and glibc's per-thread arenas add up
+    to more than a 16 GB machine holds,
+    so `dev.sh gui` with no filter and `dev.sh pre-push` run the GUI binary
+    one process per test module there, with logs in
+    `target/gui-by-module/`. `HYDRUS_UI_LEAKS=1` names the windows that
+    outlive each test; `HYDRUS_UI_TIMING=1` prints each compile;
+  - it reads the `.slint` files from this checkout by absolute path: a
+    binary built on it does not run elsewhere;
+  - it does not check what only the compiled crates need (a new window
+    exported from a group file, what a library root may hold): still run
+    `dev.sh slint`.
+  `docs/rust/notes/interpreted-ui.md` has the measurements and how it works.
 - **Batch `.slint` edits.** The generated UI is 87 MB of Rust in six crates
   (below). A `.slint` change rebuilds the crate that compiles it, and every
   crate if the file is shared (~1.5 minutes each, at most ~4.5 GB of memory

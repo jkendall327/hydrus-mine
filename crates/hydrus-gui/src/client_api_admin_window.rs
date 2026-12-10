@@ -112,7 +112,35 @@ pub fn last_edit_opened() -> Option<EditApiPermissionsWindow> {
         .with(|s| s.borrow().as_ref().and_then(slint::Weak::upgrade))
         .filter(|w| w.window().is_visible())
 }
+/// [`Slots`] held weakly, by the windows they hold (which would otherwise
+/// keep each other alive).
+#[derive(Clone)]
+struct WeakSlots {
+    keys: std::rc::Weak<RefCell<Option<ClientApiKeysWindow>>>,
+    edit: std::rc::Weak<RefCell<Option<EditApiPermissionsWindow>>>,
+    request: std::rc::Weak<RefCell<Option<Waiting>>>,
+    filter: std::rc::Weak<RefCell<Option<crate::TagFilterWindow>>>,
+}
+impl WeakSlots {
+    fn upgrade(&self) -> Option<Slots> {
+        Some(Slots {
+            keys: self.keys.upgrade()?,
+            edit: self.edit.upgrade()?,
+            request: self.request.upgrade()?,
+            filter: self.filter.upgrade()?,
+        })
+    }
+}
 impl Slots {
+    fn downgrade(&self) -> WeakSlots {
+        WeakSlots {
+            keys: Rc::downgrade(&self.keys),
+            edit: Rc::downgrade(&self.edit),
+            request: Rc::downgrade(&self.request),
+            filter: Rc::downgrade(&self.filter),
+        }
+    }
+
     /// Cancel all nested windows when their service-review owner closes.
     pub fn close(&self) {
         let keys = self
@@ -207,26 +235,33 @@ fn edit(
     show_permissions(&window, &key);
     let key = Rc::new(RefCell::new(key));
     let active = Rc::new(Cell::new(true));
+    // (the window is kept in the slots: what it holds of them, it holds
+    // weakly)
     let close = Rc::new({
         let weak = window.as_weak();
-        let slots = slots.clone();
+        let slots = slots.downgrade();
         let active = active.clone();
         move || {
             if !active.replace(false) {
                 return;
             }
-            let filter = slots
-                .filter
-                .borrow()
-                .as_ref()
-                .map(ComponentHandle::clone_strong);
+            let slots = slots.upgrade();
+            let filter = slots.as_ref().and_then(|slots| {
+                slots
+                    .filter
+                    .borrow()
+                    .as_ref()
+                    .map(ComponentHandle::clone_strong)
+            });
             if let Some(filter) = filter {
                 filter.invoke_cancel();
             }
             if let Some(w) = weak.upgrade() {
                 let _ = w.hide();
             }
-            slots.edit.borrow_mut().take();
+            if let Some(slots) = slots {
+                slots.edit.borrow_mut().take();
+            }
             closed();
         }
     });
@@ -322,12 +357,14 @@ fn edit(
         let key = key.clone();
         let active = active.clone();
         let parent_active = parent_active.clone();
-        let slot = slots.filter.clone();
+        let slot = Rc::downgrade(&slots.filter);
         move || {
             if !active.get() || !parent_active.get() {
                 return;
             }
-            let Some(w) = weak.upgrade() else { return };
+            let (Some(w), Some(slot)) = (weak.upgrade(), slot.upgrade()) else {
+                return;
+            };
             if !w.get_can_filter() || w.get_filtering() {
                 return;
             }
@@ -469,8 +506,10 @@ pub fn open(
         );
     }
     show(&window, &editor.borrow());
+    // (the window is kept in the slots: what it holds of them, it holds
+    // weakly)
     let close = Rc::new({
-        let slots = slots.clone();
+        let slots = slots.downgrade();
         let weak = window.as_weak();
         let active = active.clone();
         let store = store.clone();
@@ -478,6 +517,12 @@ pub fn open(
             if !active.replace(false) {
                 return;
             }
+            let Some(slots) = slots.upgrade() else {
+                if let Some(w) = weak.upgrade() {
+                    let _ = w.hide();
+                }
+                return;
+            };
             let edit = slots
                 .edit
                 .borrow()
@@ -529,7 +574,7 @@ pub fn open(
         }
     });
     let open_edit = Rc::new({
-        let slots = slots.clone();
+        let slots = slots.downgrade();
         let editor = editor.clone();
         let weak = window.as_weak();
         let active = active.clone();
@@ -538,7 +583,9 @@ pub fn open(
             if !active.get() {
                 return;
             }
-            let Some(w) = weak.upgrade() else { return };
+            let (Some(w), Some(slots)) = (weak.upgrade(), slots.upgrade()) else {
+                return;
+            };
             if w.get_editing() || !w.get_question().is_empty() {
                 return;
             }
@@ -599,14 +646,16 @@ pub fn open(
         let ended = ended.clone();
         let weak = window.as_weak();
         let store = store.clone();
-        let slots = slots.clone();
+        let slots = slots.downgrade();
         let active = active.clone();
         let service_key = service_key.clone();
         move || {
             if !active.get() {
                 return;
             }
-            let Some(w) = weak.upgrade() else { return };
+            let (Some(w), Some(slots)) = (weak.upgrade(), slots.upgrade()) else {
+                return;
+            };
             if w.get_editing() || !w.get_question().is_empty() {
                 return;
             }

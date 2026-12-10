@@ -747,7 +747,8 @@ pub fn open(
     let active = Rc::new(Cell::new(true));
     let close = {
         let weak = window.as_weak();
-        let slot = slot.clone();
+        // (its owner keeps it in the slot: held weakly)
+        let slot = Rc::downgrade(slot);
         let active = active.clone();
         let state = state.clone();
         move || {
@@ -760,7 +761,9 @@ pub fn open(
             if let Some(window) = &window {
                 let _ = window.hide();
             }
-            slot.borrow_mut().take();
+            if let Some(slot) = slot.upgrade() {
+                slot.borrow_mut().take();
+            }
             if let Some(window) = window {
                 window.invoke_closed();
             }

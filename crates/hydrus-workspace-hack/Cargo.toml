@@ -103,6 +103,7 @@ fontdb = { version = "0.24", default-features = false, features = ["fontconfig",
 form_urlencoded = { version = "1" }
 hashbrown = { version = "0.17", default-features = false, features = ["default-hasher", "raw-entry"] }
 i-slint-common = { version = "1", features = ["locale-decimal-separator", "markdown", "shared-fontique", "svg-text"] }
+i-slint-compiler = { version = "1", features = ["bundle-translations", "display-diagnostics", "experimental-library-module", "proc_macro_span", "renderer-software", "rust"] }
 icu_locale_core = { version = "2", default-features = false, features = ["alloc", "zerovec"] }
 icu_properties = { version = "2" }
 icu_provider = { version = "2", default-features = false, features = ["alloc", "baked"] }
@@ -132,6 +133,7 @@ syn-f595c2ba2a3f28df = { package = "syn", version = "2", features = ["extra-trai
 thiserror = { version = "2" }
 tinystr = { version = "0.8", default-features = false, features = ["alloc", "zerovec"] }
 toml_datetime = { version = "1", features = ["serde"] }
+toml_edit = { version = "0.25" }
 toml_parser = { version = "1" }
 toml_writer = { version = "1" }
 usvg = { version = "0.48", default-features = false, features = ["memmap-fonts", "svgz", "system-fonts", "text"] }
