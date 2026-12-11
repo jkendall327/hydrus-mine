@@ -21,7 +21,7 @@ Measured on a 4-core, 16 GB cloud container, Slint 1.18.1.
 | After editing `main.slint` | 272 s + 20 s | 27 s |
 | GUI test binary | 754 MB | 506 MB |
 | Desktop binary (debug) | 584 MB | 331 MB |
-| Whole GUI suite (1,521 tests) | 550 s in one process | 798 s, one process per module |
+| Whole GUI suite (1,521 tests) | 550 s in one process | 798 s, one process per module (985 s and 5.1 GB in one) |
 | Desktop client's memory after start | 155 MB | 229 MB (331 MB with options open) |
 
 The suite's result is the same on both: 1,520 pass, and
@@ -89,27 +89,56 @@ compiled crates optional, hakari sees it built with two feature sets.
   builds do not allow, shows only in `dev.sh slint` and the compiled build.
 - **Errors.** A `.slint` error still fails the build (the build script
   compiles the whole UI to make the wrappers), with Slint's diagnostics.
-- **Memory in tests.** See below.
+- **Memory.** A window costs far more than compiled; see below.
 - **No live reload.** The interpreter could reload a `.slint` file in the
   running client; this does not, because the wrappers' types are fixed at
   build time. A window whose properties and callbacks are unchanged could be
   reloaded; that is not built.
 
-## Memory, and why the suite runs one process per module
+## Memory in the test suite
 
 Compiled, a window is code in the binary. Interpreted, a window holds its
 file's compiled definition: 140-170 MB of heap for `main.slint`, less for a
-dialog. A heap profile (heaptrack) of 40 tests run one after
-another shows the heap climbing to 150-330 MB in each test and falling back to
-2-3 MB when its thread ends, with 3 MB left at exit. Nothing leaks in the
-interpreter or the wrappers.
+dialog. A test that opens the main window and a few dialogs holds 150-330 MB
+while it runs; one that sweeps through every dialog holds over 1 GB.
 
-What grows is, in part, tests that leave a window alive. A window whose
-callback holds a strong handle to itself (or to its parent, or to the slot
-that holds it) is never dropped; compiled that loses the window's own state,
-interpreted it keeps the definition too, and the main window's if it holds
-that. `HYDRUS_UI_LEAKS=1` prints, at the end of each test, the windows made on
-its thread that are still alive.
+Run in one process, the suite used to be killed at 13.9 GB. Where that went
+(2026-12-11, measured with glibc's `malloc_info` sampled from inside the
+process):
+
+- **About 80%: memory the tests had already freed, kept by glibc's
+  allocator.** Not a leak. glibc gives each thread an arena (up to eight a
+  core: 32 here), keeps what a thread frees in its arena for reuse, and gives
+  an arena's memory back to the system only from its top. libtest runs every
+  test on a new thread, which takes over an arena an earlier one left, so each
+  arena settles at the size of the largest test that used it. At 10.2 GB of
+  process memory, 8.2 GB was free inside the allocator and 2.0 GB in use; the
+  arenas held 200-800 MB each, nearly all of it free. Compiled, the same
+  happens with tests that hold tens of megabytes, and nobody notices.
+  **Fixed**: when a thread that compiled UI files ends, `live.rs` drops them
+  and calls `malloc_trim`, which returns the free pages of every arena. The
+  whole suite in one process then passes at a peak of 5.1 GB (985 s).
+- **About 2 GB by the end: windows that tests leave alive** (below).
+- **Up to 4.4 GB at a time, briefly: what the running tests hold**, four at
+  once, when the dialog sweeps are among them. That is the interpreter's
+  price and goes away when they end.
+
+A heap profile (heaptrack) of 40 tests run one after another agrees: the heap
+climbs to 150-330 MB in each test and falls back to 2-3 MB when its thread
+ends, with 3 MB left at exit. Nothing leaks in the interpreter or the
+wrappers.
+
+`MALLOC_ARENA_MAX` is not a way out: with 1, the test threads and their
+workers queue on one lock, and the suite had run about 250 tests in ten
+minutes when it was stopped.
+
+### Windows that outlive their test
+
+A window whose callback holds a strong handle to itself (or to its parent, or
+to the slot that holds it) is never dropped; compiled that loses the window's
+own state, interpreted it keeps the definition too, and the main window's if
+it holds that. `HYDRUS_UI_LEAKS=1` prints, at the end of each test, the
+windows made on its thread that are still alive.
 
 Over the suite 27 tests left one. The client's own cycles among them are fixed:
 the locations window, its granularity window and their questions and editors
@@ -124,19 +153,18 @@ each the test, not the client, keeps them:
 | `MainWindow` | 6 (`shell_popups`) | the test forgets the headless collector, so the shown main window is never hidden |
 | `ChoiceButtonsWindow` | 1 (`duplicates_lane_page`) | `let Opened { ui, bound, .. }` drops the collector at once, so the messages left shown are never hidden |
 
-In one process with libtest's four threads the suite was killed at 13.9 GB
-after about 1,000 tests; with the client's cycles fixed it still is, after
-about 1,420 tests (2026-12-10). So most of the growth is not these windows:
-glibc's per-thread arenas roughly double what is held (before the fixes, the
-first 260 tests peaked at 9.4 GB by default, 4.6 GB with
-`MALLOC_ARENA_MAX=4` and 3.6 GB with `MALLOC_ARENA_MAX=1`; compiled, the same
-tests peak at 1.0 GB). One arena is not a way out: after the fixes the whole
-suite in one process with `MALLOC_ARENA_MAX=1` had run only about 250 tests
-in ten minutes, at 2.7 GB and rising (the per-module run finishes all 1,521
-in thirteen), and was stopped. What else grows has not been found. So `dev.sh gui` (no filter) and `dev.sh pre-push` run
-the GUI binary one process per test module on the interpreted UI, four at a
-time, with each module's output in `target/gui-by-module/`. A filtered run
-(`dev.sh gui manage_urls::`) is one process as before.
+Memory in use between tests rises from 0.4 GB to 2.2 GB over the suite, in
+steps where these tests run (the largest at `shell_popups`, six main
+windows).
+
+### One process or one per module
+
+`dev.sh gui` (no filter) and `dev.sh pre-push` run the GUI binary one process
+per test module on the interpreted UI, four at a time, with each module's
+output in `target/gui-by-module/`. That was needed for memory and no longer
+is; it stays because it is faster (798 s against 985 s in one process). A
+filtered run (`dev.sh gui manage_urls::`) is one process, and so is
+`cargo test` called directly, which now works.
 
 ## What was tried and dropped
 
