@@ -1,0 +1,4758 @@
+{
+ "client_options_default_keys": {
+  "booleans": [
+   "ac_select_first_with_count",
+   "activate_main_gui_on_focusing_viewer_close",
+   "activate_main_gui_on_viewer_close",
+   "activate_window_on_tag_search_page_activation",
+   "advanced_mode",
+   "allow_blurhash_fallback",
+   "allow_comic_book_archive_detection",
+   "always_apply_ntfs_export_filename_rules",
+   "always_loop_gifs",
+   "always_show_iso_time",
+   "always_show_system_tray_icon",
+   "always_start_media_viewers_always_on_top",
+   "always_start_media_viewers_frameless",
+   "always_start_media_windows_tied_to_pauseplay_state",
+   "anchor_canvas_drags",
+   "animated_scanbar_pop_in_requires_focus",
+   "archive_delete_commit_panel_delays_multiple_delete_choices",
+   "autocomplete_float_main_gui",
+   "boot_with_network_traffic_paused",
+   "call_mouse_buttons_primary_secondary",
+   "close_client_to_system_tray",
+   "collapse_eye_menu_hovers",
+   "collapse_eye_menu_rendering",
+   "collapse_eye_menu_window",
+   "command_palette_fav_searches_open_new_page",
+   "command_palette_initially_show_all_pages",
+   "command_palette_initially_show_favourite_searches",
+   "command_palette_initially_show_history",
+   "command_palette_show_main_menu",
+   "command_palette_show_media_menu",
+   "command_palette_show_page_of_pages",
+   "confirm_all_page_closes",
+   "confirm_multiple_local_file_services_copy",
+   "confirm_multiple_local_file_services_move",
+   "confirm_non_empty_downloader_page_close",
+   "copy_import_files_to_temp_dir",
+   "copy_notes_dialog_copy_all",
+   "copy_notes_dialog_copy_json",
+   "copy_notes_quick_click_only_copies_text",
+   "curl_cffi_strip_hydrus_user_agent",
+   "curl_cffi_strip_hydrus_user_agent_only_if_global",
+   "database_deferred_delete_maintenance_during_active",
+   "database_deferred_delete_maintenance_during_idle",
+   "decorate_page_of_pages_tab_names",
+   "default_search_synchronised",
+   "deferred_file_deletes_in_normal_time",
+   "delete_files_after_export",
+   "delete_lock_for_archived_files",
+   "delete_lock_reinbox_deletees_after_archive_delete",
+   "delete_lock_reinbox_deletees_after_duplicate_filter",
+   "delete_lock_reinbox_deletees_in_auto_resolution",
+   "disable_get_safe_position_test",
+   "disable_notes_hover_in_media_viewer",
+   "disable_page_tab_dnd",
+   "disable_tags_hover_in_media_viewer",
+   "disable_top_right_hover_in_media_viewer",
+   "disallow_media_drags_on_duration_media",
+   "discord_dnd_fix",
+   "do_flock_already_in_use_test_in_posix",
+   "do_human_sort_on_hdd_file_import_paths",
+   "do_icc_profile_normalisation",
+   "do_macos_debug_dialog_menus",
+   "do_new_hide_terminal_subprocess_tech_on_windows",
+   "do_not_do_chmod_mode",
+   "do_not_setgeometry_on_an_mpv",
+   "do_sleep_check",
+   "draw_bottom_right_index_in_media_viewer_background",
+   "draw_notes_hover_in_media_viewer_background",
+   "draw_tags_hover_in_media_viewer_background",
+   "draw_thumbnail_numerical_ratings_collapsed_always",
+   "draw_thumbnail_rating_background",
+   "draw_top_hover_in_media_viewer_background",
+   "draw_top_right_hover_in_media_viewer_background",
+   "draw_top_right_hover_in_preview_window_background",
+   "draw_transparency_checkerboard_as_greenscreen",
+   "draw_transparency_checkerboard_media_canvas",
+   "draw_transparency_checkerboard_media_canvas_duplicates",
+   "duplicates_auto_resolution_during_active",
+   "duplicates_auto_resolution_during_idle",
+   "elide_page_tab_names",
+   "enable_truncated_images_pil",
+   "expand_parents_on_storage_autocomplete_taglists",
+   "expand_parents_on_storage_taglists",
+   "fade_sibling_connector",
+   "fade_thumbnails",
+   "file_info_line_consider_archived_interesting",
+   "file_info_line_consider_archived_time_interesting",
+   "file_info_line_consider_file_services_import_times_interesting",
+   "file_info_line_consider_file_services_interesting",
+   "file_info_line_consider_trash_reason_interesting",
+   "file_info_line_consider_trash_time_interesting",
+   "file_maintenance_during_active",
+   "file_maintenance_during_idle",
+   "file_system_waits_on_wakeup",
+   "file_viewing_statistics_active",
+   "file_viewing_statistics_active_on_archive_delete_filter",
+   "file_viewing_statistics_active_on_dupe_filter",
+   "focus_media_tab_on_viewer_close_if_possible",
+   "focus_media_thumb_on_viewer_close",
+   "focus_preview_on_ctrl_click",
+   "focus_preview_on_ctrl_click_only_static",
+   "focus_preview_on_shift_click",
+   "focus_preview_on_shift_click_only_static",
+   "force_animation_scanbar_show",
+   "force_enter_on_radio_buttons_to_do_dialog_ok",
+   "force_hide_page_signal_on_new_page",
+   "freeze_message_manager_when_main_gui_minimised",
+   "freeze_message_manager_when_mouse_on_other_monitor",
+   "fuzzy_relocate_on_get_safe_position_test",
+   "fuzzy_relocate_on_get_safe_position_test_only_for_self_sizing_media_viewer_canvas",
+   "global_audio_mute",
+   "hide_canvas_drags",
+   "hide_duplicates_needs_work_message_when_reasonably_caught_up",
+   "hide_uninteresting_modified_time",
+   "highlight_new_query",
+   "highlight_new_watcher",
+   "hover_window_duplicates_always_on_top",
+   "hover_windows_need_window_focus_to_pop_in",
+   "import_options_simple_mode",
+   "import_page_progress_display",
+   "load_images_with_pil",
+   "maintain_similar_files_duplicate_pairs_during_active",
+   "maintain_similar_files_duplicate_pairs_during_idle",
+   "maintain_trash_in_normal_time",
+   "make_child_frames_qt_tool",
+   "manage_tags_show_deleted_mappings",
+   "media_viewer_audio_mute",
+   "media_viewer_lock_current_pan",
+   "media_viewer_lock_current_zoom",
+   "media_viewer_lock_current_zoom_type",
+   "media_viewer_recenter_media_on_window_resize",
+   "media_viewer_set_default_viewer_zoom_type_from_menu",
+   "media_viewer_uses_its_own_audio_volume",
+   "media_viewer_window_always_on_top",
+   "menu_choice_buttons_can_mouse_scroll",
+   "minimise_client_to_system_tray",
+   "minimise_client_to_system_tray_bugfix_deferred_state_set",
+   "minimise_client_to_system_tray_bugfix_restore_after_show",
+   "mpv_allow_crashy_files_silently",
+   "mpv_available_at_start",
+   "mpv_destruction_test",
+   "mpv_loop_playlist_instead_of_file",
+   "mpv_null_audio_on_silent_media",
+   "notify_client_api_cookies",
+   "on_shift_click_move_ghost_focus_to_last_hit",
+   "only_save_last_session_during_idle",
+   "only_show_delete_from_all_local_domains_when_filtering",
+   "open_files_to_duplicate_filter_uses_all_my_files",
+   "options_search_bar_top_of_window",
+   "override_bandwidth_on_file_urls_from_post_urls",
+   "override_stylesheet_colours",
+   "page_drag_change_tab_normally",
+   "page_drag_change_tab_with_shift",
+   "page_drop_chase_normally",
+   "page_drop_chase_with_shift",
+   "pause_all_file_queues",
+   "pause_all_gallery_searches",
+   "pause_all_new_network_traffic",
+   "pause_all_paged_importers",
+   "pause_all_watcher_checkers",
+   "pause_export_folders_sync",
+   "pause_import_folders_sync",
+   "pause_repo_sync",
+   "pause_subs_sync",
+   "persist_media_window_mpv",
+   "persist_media_window_qt_media_player",
+   "popup_message_force_min_width",
+   "potential_duplicate_pairs_search_can_do_file_search_based_optimisation",
+   "potential_duplicate_pairs_search_context_panel_stops_to_estimate",
+   "potential_duplicate_pairs_search_starts_paused",
+   "prefix_hash_when_copying",
+   "preview_audio_mute",
+   "preview_uses_its_own_audio_volume",
+   "preview_window_hover_top_right_shows_popup",
+   "process_subs_in_random_order",
+   "qt_media_player_no_audio_device",
+   "qt_media_player_null_audio_on_silent_media",
+   "qt_media_player_opengl_test",
+   "refresh_search_page_on_system_limited_sort_changed",
+   "remember_last_advanced_file_deletion_reason",
+   "remember_last_advanced_file_deletion_special_action",
+   "remember_options_window_panel",
+   "remove_filtered_files_even_when_skipped",
+   "remove_leading_url_double_slashes",
+   "remove_local_domain_moved_files",
+   "rename_page_of_pages_on_pick_new",
+   "rename_page_of_pages_on_send",
+   "replace_percent_twenty_with_space_in_gug_input",
+   "replace_tag_emojis_with_boxes",
+   "replace_tag_underscores_with_spaces",
+   "save_default_tag_service_tab_on_change",
+   "save_media_viewer_window_size_and_position_on_close",
+   "save_page_sort_on_change",
+   "saving_sash_positions_on_exit",
+   "secret_discord_dnd_fix",
+   "set_requests_ca_bundle_env",
+   "set_search_focus_on_page_change",
+   "shortcuts_merge_non_number_numpad",
+   "show_all_my_files_on_page_chooser",
+   "show_all_my_files_on_page_chooser_at_top",
+   "show_deleted_on_file_seed_short_summary",
+   "show_destination_page_when_dnd_url",
+   "show_extended_single_file_info_in_status_bar",
+   "show_file_lookup_script_tags",
+   "show_local_files_on_page_chooser",
+   "show_local_files_on_page_chooser_at_top",
+   "show_namespaces",
+   "show_new_on_file_seed_short_summary",
+   "show_number_namespaces",
+   "show_parent_decorators_on_storage_autocomplete_taglists",
+   "show_parent_decorators_on_storage_taglists",
+   "show_related_tags",
+   "show_session_size_warnings",
+   "show_sibling_decorators_on_storage_autocomplete_taglists",
+   "show_sibling_decorators_on_storage_taglists",
+   "show_subtag_number_namespaces",
+   "show_system_everything",
+   "show_unmatched_urls_in_media_viewer",
+   "skip_yesno_on_write_autocomplete_multiline_paste",
+   "slideshow_always_play_duration_media_once_through",
+   "slideshows_progress_randomly",
+   "start_client_in_system_tray",
+   "start_note_editing_at_end",
+   "tag_display_maintenance_during_active",
+   "tag_display_maintenance_during_idle",
+   "tag_suggestions_related_tags_just_do_local_files_default",
+   "tag_suggestions_related_tags_search_siblings_and_parents_default",
+   "test_session_exit_signal",
+   "touchscreen_canvas_drags_unanchor",
+   "treeview_alternating_row_colours",
+   "treeview_always_expand_to_current_tab_after_reset",
+   "treeview_collapse_all_children_upon_parent_closed",
+   "treeview_controls_at_top",
+   "treeview_expanding_panel_at_top",
+   "treeview_hide_focus_rectangle",
+   "treeview_hides_tabs",
+   "treeview_history_box_pinned",
+   "treeview_sidebar_can_collapse",
+   "use_advanced_file_deletion_dialog",
+   "use_custom_sibling_connector_colour",
+   "use_legacy_mpv_mediator",
+   "use_listbook_for_tag_service_panels",
+   "use_native_menubar",
+   "use_nice_resolution_strings",
+   "use_qt_file_dialogs",
+   "use_qt_locale_for_human_int",
+   "use_system_ffmpeg",
+   "verify_regular_https",
+   "watch_clipboard_for_other_recognised_urls",
+   "watch_clipboard_for_watcher_urls",
+   "wheel_scrolls_tab_bar",
+   "yes_no_on_remove_on_manage_tags",
+   "yes_no_on_undelete_on_manage_tags"
+  ],
+  "colours": [
+   "darkmode",
+   "default"
+  ],
+  "default_file_import_options": [
+   "loud",
+   "quiet"
+  ],
+  "default_tag_sorts": [
+   "0",
+   "1",
+   "2",
+   "3"
+  ],
+  "duplicate_action_options": [
+   "2",
+   "3",
+   "4"
+  ],
+  "favourite_tag_filters": [],
+  "floats": [
+   "dialog_rating_icon_size_px",
+   "dialog_rating_incdec_height_px",
+   "dialog_rating_incdec_width_px",
+   "draw_thumbnail_rating_icon_size_px",
+   "media_viewer_rating_icon_size_px",
+   "media_viewer_rating_incdec_height_px",
+   "media_viewer_rating_incdec_width_px",
+   "preview_window_rating_icon_size_px",
+   "preview_window_rating_incdec_height_px",
+   "preview_window_rating_incdec_width_px",
+   "thumbnail_rating_incdec_height_px",
+   "thumbnail_rating_incdec_width_px"
+  ],
+  "frame_locations": [
+   "deeply_nested_dialog",
+   "edit_subscription_dialog",
+   "export_files_frame",
+   "file_history_chart",
+   "file_import_status",
+   "gallery_import_log",
+   "local_import_filename_tagging",
+   "main_gui",
+   "manage_notes_dialog",
+   "manage_options_dialog",
+   "manage_subscriptions_dialog",
+   "manage_tags_dialog",
+   "manage_tags_frame",
+   "manage_times_dialog",
+   "manage_urls_dialog",
+   "media_viewer",
+   "mr_bones",
+   "quick_entry_dialog",
+   "quick_select_dialog",
+   "quick_yesno_dialog",
+   "regular_dialog",
+   "review_services"
+  ],
+  "integer_list": [
+   "command_palette_provider_order",
+   "file_viewing_stats_interesting_canvas_types",
+   "manage_tags_allowed_actions_ac_entry",
+   "manage_tags_allowed_actions_ac_paste",
+   "manage_tags_allowed_actions_list_activation",
+   "tab_tree_splitter_sizes_left",
+   "tab_tree_splitter_sizes_right",
+   "treeview_expanding_panel_splitter_size"
+  ],
+  "integers": [
+   "ac_read_list_height_num_chars",
+   "ac_write_list_height_num_chars",
+   "active_search_predicates_height_num_chars",
+   "animated_scanbar_height",
+   "animated_scanbar_nub_width",
+   "close_page_focus_goes",
+   "command_palette_num_chars_for_results_threshold",
+   "connection_error_wait_time",
+   "default_new_page_goes",
+   "deferred_table_delete_rest_percentage_idle",
+   "deferred_table_delete_rest_percentage_normal",
+   "deferred_table_delete_rest_percentage_work_hard",
+   "deferred_table_delete_work_time_ms_idle",
+   "deferred_table_delete_work_time_ms_normal",
+   "deferred_table_delete_work_time_ms_work_hard",
+   "domain_network_infrastructure_error_number",
+   "domain_network_infrastructure_error_time_delta",
+   "downloader_network_error_delay",
+   "duplicate_comparison_score_has_audio",
+   "duplicate_comparison_score_higher_filesize",
+   "duplicate_comparison_score_higher_jpeg_quality",
+   "duplicate_comparison_score_higher_resolution",
+   "duplicate_comparison_score_more_tags",
+   "duplicate_comparison_score_much_higher_filesize",
+   "duplicate_comparison_score_much_higher_jpeg_quality",
+   "duplicate_comparison_score_much_higher_resolution",
+   "duplicate_comparison_score_nicer_ratio",
+   "duplicate_comparison_score_older",
+   "duplicate_filter_max_batch_size",
+   "duplicate_filter_prefetch_num_pairs",
+   "duplicates_auto_resolution_rest_percentage_active",
+   "duplicates_auto_resolution_rest_percentage_idle",
+   "duplicates_auto_resolution_work_time_ms_active",
+   "duplicates_auto_resolution_work_time_ms_idle",
+   "export_filename_character_limit",
+   "ffmpeg_subprocess_timeout",
+   "file_has_transparency_strictness",
+   "file_maintenance_active_throttle_files",
+   "file_maintenance_active_throttle_time_delta",
+   "file_maintenance_idle_throttle_files",
+   "file_maintenance_idle_throttle_time_delta",
+   "file_viewing_stats_menu_display",
+   "forgive_frame_gubbins_fuzzy_padding",
+   "gallery_page_status_update_time_minimum_ms",
+   "gallery_page_status_update_time_ratio_denominator",
+   "gallery_page_wait_period_pages",
+   "gallery_page_wait_period_subscriptions",
+   "global_audio_volume",
+   "human_bytes_sig_figs",
+   "ideal_tile_dimension",
+   "image_cache_prefetch_limit_percentage",
+   "image_cache_size",
+   "image_cache_storage_limit_percentage",
+   "image_cache_timeout",
+   "image_tile_cache_size",
+   "image_tile_cache_timeout",
+   "last_selected_import_options_container_panel_options_type",
+   "last_session_save_period_minutes",
+   "max_connection_attempts_allowed",
+   "max_network_jobs",
+   "max_network_jobs_per_domain",
+   "max_page_name_chars",
+   "max_request_attempts_allowed_get",
+   "max_simultaneous_subscriptions",
+   "media_viewer_audio_volume",
+   "media_viewer_default_zoom_type_override",
+   "media_viewer_prefetch_num_next",
+   "media_viewer_prefetch_num_previous",
+   "media_viewer_tags_scrolling_behaviour",
+   "media_viewer_zoom_center",
+   "ms_to_wait_between_physical_file_deletes",
+   "network_timeout",
+   "notebook_tab_alignment",
+   "num_recent_petition_reasons",
+   "number_of_gui_session_backups",
+   "page_file_count_display",
+   "page_nav_history_max_entries",
+   "page_sidebar_alignment",
+   "popup_message_character_width",
+   "potential_duplicates_search_rest_percentage_active",
+   "potential_duplicates_search_rest_percentage_idle",
+   "potential_duplicates_search_work_time_ms_active",
+   "potential_duplicates_search_work_time_ms_idle",
+   "preview_audio_volume",
+   "preview_default_zoom_type_override",
+   "related_tags_concurrence_threshold_percent",
+   "related_tags_search_1_duration_ms",
+   "related_tags_search_2_duration_ms",
+   "related_tags_search_3_duration_ms",
+   "repository_processing_rest_percentage_idle",
+   "repository_processing_rest_percentage_normal",
+   "repository_processing_rest_percentage_very_idle",
+   "repository_processing_work_time_ms_idle",
+   "repository_processing_work_time_ms_normal",
+   "repository_processing_work_time_ms_very_idle",
+   "serverside_bandwidth_wait_time",
+   "session_cookie_last_touched_timeout_seconds",
+   "similar_files_duplicate_pairs_search_distance",
+   "subscription_network_error_delay",
+   "subscription_other_error_delay",
+   "suggested_tags_width",
+   "system_busy_cpu_percent",
+   "tag_display_processing_rest_percentage_idle",
+   "tag_display_processing_rest_percentage_normal",
+   "tag_display_processing_rest_percentage_work_hard",
+   "tag_display_processing_work_time_ms_idle",
+   "tag_display_processing_work_time_ms_normal",
+   "tag_display_processing_work_time_ms_work_hard",
+   "tag_list_tag_display_type_media_viewer_hover",
+   "tag_list_tag_display_type_sidebar",
+   "thread_slots_gallery_files",
+   "thread_slots_gallery_search",
+   "thread_slots_misc",
+   "thread_slots_watcher_check",
+   "thread_slots_watcher_files",
+   "thumbnail_border",
+   "thumbnail_cache_size",
+   "thumbnail_cache_timeout",
+   "thumbnail_dpr_percent",
+   "thumbnail_margin",
+   "thumbnail_scale_type",
+   "thumbnail_visibility_scroll_percent",
+   "treeview_indentation",
+   "treeview_row_height",
+   "video_buffer_size",
+   "video_thumbnail_percentage_in",
+   "wake_delay_period",
+   "watcher_page_status_update_time_minimum_ms",
+   "watcher_page_status_update_time_ratio_denominator",
+   "watcher_page_wait_period",
+   "zoom_switch_command"
+  ],
+  "key_list": [],
+  "keys": [
+   "default_gug_key",
+   "default_tag_service_search_page",
+   "default_tag_service_tab",
+   "options_ratings_panel_template_service_key"
+  ],
+  "media_view": [
+   "35",
+   "40",
+   "41",
+   "42",
+   "43",
+   "44",
+   "55",
+   "59",
+   "60",
+   "74",
+   "83",
+   "88",
+   "89"
+  ],
+  "mimes_to_launch_file_executable_ids_and_names": [
+   "90"
+  ],
+  "misc": [
+   "default_subscription_checker_options",
+   "default_thread_watcher_options"
+  ],
+  "noneable_integers": [
+   "animated_scanbar_hide_height",
+   "command_palette_limit_favourite_searches_results",
+   "command_palette_limit_history_results",
+   "command_palette_limit_page_results",
+   "duplicate_background_switch_intensity_a",
+   "duplicate_background_switch_intensity_b",
+   "duplicate_filter_auto_commit_batch_size",
+   "export_dirname_character_limit",
+   "export_path_character_limit",
+   "file_viewing_statistics_media_max_time_ms",
+   "file_viewing_statistics_media_min_time_ms",
+   "file_viewing_statistics_preview_max_time_ms",
+   "file_viewing_statistics_preview_min_time_ms",
+   "forced_search_limit",
+   "idle_mode_client_api_timeout",
+   "last_backup_time",
+   "last_review_bandwidth_search_distance",
+   "media_viewer_cursor_autohide_time_ms",
+   "num_recent_tags",
+   "num_recent_tags_in_quick_dialog",
+   "num_to_show_in_ac_dropdown_children_tab",
+   "number_of_unselected_medias_to_present_tags_for",
+   "slideshow_long_duration_overspill_percentage",
+   "slideshow_short_duration_cutoff_percentage",
+   "slideshow_short_duration_loop_percentage",
+   "slideshow_short_duration_loop_seconds",
+   "subscription_file_error_cancel_threshold",
+   "system_busy_cpu_count",
+   "threshold_for_dropping_seekbar_media_to_bottom",
+   "treeview_alignment"
+  ],
+  "noneable_strings": [
+   "backup_path",
+   "curl_cffi_definition",
+   "favourite_file_lookup_script",
+   "http_proxy",
+   "https_proxy",
+   "last_advanced_file_deletion_reason",
+   "last_advanced_file_deletion_special_action",
+   "last_png_export_dir",
+   "media_background_bmp_path",
+   "mpv_preferred_audio_device",
+   "no_proxy",
+   "or_connector_custom_namespace_colour",
+   "qt_media_player_preferred_audio_device_id_hex",
+   "qt_media_player_preferred_audio_device_name",
+   "qt_style_name",
+   "qt_stylesheet_name",
+   "sibling_connector_custom_namespace_colour",
+   "suggested_tags_layout"
+  ],
+  "predicate_types_to_recent_predicates": [],
+  "recent_petition_reasons": [],
+  "string_list": [
+   "advanced_file_deletion_reasons",
+   "default_media_viewer_custom_shortcuts",
+   "favourite_tags",
+   "user_namespace_group_by_sort"
+  ],
+  "strings": [
+   "app_display_name",
+   "current_colourset",
+   "default_gug_name",
+   "default_suggested_tags_notebook_page",
+   "discord_dnd_filename_pattern",
+   "export_phrase",
+   "favourite_simple_downloader_formula",
+   "has_audio_label",
+   "has_duration_label",
+   "last_incremental_tagging_namespace",
+   "last_incremental_tagging_prefix",
+   "last_incremental_tagging_suffix",
+   "last_options_window_panel",
+   "namespace_connector",
+   "or_connector",
+   "page_of_pages_decorator",
+   "pause_character",
+   "sibling_connector",
+   "stop_character",
+   "thumbnail_scroll_rate"
+  ],
+  "suggested_tags": [
+   "favourites"
+  ],
+  "tag_summary_generators": [
+   "media_viewer_top",
+   "thumbnail_bottom_right",
+   "thumbnail_top"
+  ]
+ },
+ "reference_version": 697,
+ "serialisable_types": [
+  [
+   0,
+   "base",
+   null
+  ],
+  [
+   1,
+   "base_named",
+   null
+  ],
+  [
+   2,
+   "shortcut_set",
+   2
+  ],
+  [
+   3,
+   "subscription_legacy",
+   10
+  ],
+  [
+   4,
+   "periodic",
+   null
+  ],
+  [
+   5,
+   "gallery_identifier",
+   1
+  ],
+  [
+   6,
+   "tag_import_options_legacy",
+   9
+  ],
+  [
+   7,
+   "file_import_options_legacy",
+   15
+  ],
+  [
+   8,
+   "file_seed_cache",
+   8
+  ],
+  [
+   9,
+   "hdd_import",
+   4
+  ],
+  [
+   10,
+   "server_to_client_content_update_package",
+   null
+  ],
+  [
+   11,
+   "server_to_client_service_update_package",
+   null
+  ],
+  [
+   12,
+   "management_controller",
+   17
+  ],
+  [
+   13,
+   "gui_session_legacy",
+   4
+  ],
+  [
+   14,
+   "predicate",
+   8
+  ],
+  [
+   15,
+   "file_search_context",
+   5
+  ],
+  [
+   16,
+   "export_folder",
+   9
+  ],
+  [
+   17,
+   "watcher_import",
+   10
+  ],
+  [
+   18,
+   "simple_downloader_import",
+   6
+  ],
+  [
+   19,
+   "import_folder",
+   11
+  ],
+  [
+   20,
+   "multiple_gallery_import",
+   10
+  ],
+  [
+   21,
+   "dictionary",
+   2
+  ],
+  [
+   22,
+   "client_options",
+   8
+  ],
+  [
+   23,
+   "content",
+   1
+  ],
+  [
+   24,
+   "petition",
+   3
+  ],
+  [
+   25,
+   "account_identifier",
+   1
+  ],
+  [
+   26,
+   "list",
+   3
+  ],
+  [
+   27,
+   "parse_formula_html",
+   8
+  ],
+  [
+   28,
+   "urls_import",
+   5
+  ],
+  [
+   29,
+   "parse_node_content_link",
+   1
+  ],
+  [
+   30,
+   "content_parser",
+   7
+  ],
+  [
+   31,
+   "parse_formula_json",
+   4
+  ],
+  [
+   32,
+   "parse_root_file_lookup",
+   2
+  ],
+  [
+   33,
+   "bytes_dict",
+   1
+  ],
+  [
+   34,
+   "content_update",
+   1
+  ],
+  [
+   35,
+   "credentials",
+   1
+  ],
+  [
+   36,
+   "definitions_update",
+   1
+  ],
+  [
+   37,
+   "hydrus_repository_metadata",
+   1
+  ],
+  [
+   38,
+   "bandwidth_rules",
+   1
+  ],
+  [
+   39,
+   "bandwidth_tracker",
+   1
+  ],
+  [
+   40,
+   "client_to_server_update",
+   1
+  ],
+  [
+   41,
+   "shortcut",
+   3
+  ],
+  [
+   42,
+   "application_command",
+   7
+  ],
+  [
+   43,
+   "duplicate_content_merge_options",
+   8
+  ],
+  [
+   44,
+   "tag_filter",
+   1
+  ],
+  [
+   45,
+   "network_bandwidth_manager_legacy",
+   1
+  ],
+  [
+   46,
+   "network_session_manager_legacy",
+   1
+  ],
+  [
+   47,
+   "network_context",
+   2
+  ],
+  [
+   48,
+   "network_login_manager",
+   1
+  ],
+  [
+   49,
+   "media_sort",
+   3
+  ],
+  [
+   50,
+   "url_class",
+   15
+  ],
+  [
+   51,
+   "string_match",
+   1
+  ],
+  [
+   52,
+   "checker_options",
+   1
+  ],
+  [
+   53,
+   "network_domain_manager",
+   7
+  ],
+  [
+   54,
+   "subscription_query_legacy",
+   3
+  ],
+  [
+   55,
+   "string_converter",
+   2
+  ],
+  [
+   56,
+   "filename_tagging_options",
+   2
+  ],
+  [
+   57,
+   "file_seed",
+   8
+  ],
+  [
+   58,
+   "page_parser",
+   3
+  ],
+  [
+   59,
+   "parse_formula_zipper",
+   3
+  ],
+  [
+   60,
+   "parse_formula_context_variable",
+   3
+  ],
+  [
+   61,
+   "tag_summary_generator",
+   2
+  ],
+  [
+   62,
+   "parse_rule_html",
+   3
+  ],
+  [
+   63,
+   "simple_downloader_parse_formula",
+   1
+  ],
+  [
+   64,
+   "multiple_watcher_import",
+   4
+  ],
+  [
+   65,
+   "service_tag_import_options",
+   4
+  ],
+  [
+   66,
+   "gallery_seed",
+   4
+  ],
+  [
+   67,
+   "gallery_seed_log",
+   1
+  ],
+  [
+   68,
+   "gallery_import",
+   4
+  ],
+  [
+   69,
+   "gallery_url_generator",
+   1
+  ],
+  [
+   70,
+   "nested_gallery_url_generator",
+   1
+  ],
+  [
+   71,
+   "domain_metadata_package",
+   1
+  ],
+  [
+   72,
+   "login_credential_definition",
+   1
+  ],
+  [
+   73,
+   "login_script_domain",
+   2
+  ],
+  [
+   74,
+   "login_step",
+   2
+  ],
+  [
+   75,
+   "client_api_manager",
+   1
+  ],
+  [
+   76,
+   "client_api_permissions",
+   2
+  ],
+  [
+   77,
+   "service_keys_to_tags",
+   1
+  ],
+  [
+   78,
+   "media_collect",
+   2
+  ],
+  [
+   79,
+   "tag_display_manager",
+   4
+  ],
+  [
+   80,
+   "tag_context",
+   2
+  ],
+  [
+   81,
+   "favourite_search_manager",
+   1
+  ],
+  [
+   82,
+   "note_import_options_legacy",
+   2
+  ],
+  [
+   83,
+   "string_splitter",
+   2
+  ],
+  [
+   84,
+   "string_processor",
+   1
+  ],
+  [
+   85,
+   "tag_autocomplete_options",
+   5
+  ],
+  [
+   86,
+   "subscription_query_log_container",
+   1
+  ],
+  [
+   87,
+   "subscription_query_header",
+   3
+  ],
+  [
+   88,
+   "subscription",
+   4
+  ],
+  [
+   89,
+   "file_seed_cache_status",
+   1
+  ],
+  [
+   90,
+   "subscription_container",
+   1
+  ],
+  [
+   91,
+   "column_list_status",
+   1
+  ],
+  [
+   92,
+   "column_list_manager",
+   1
+  ],
+  [
+   93,
+   "number_test",
+   2
+  ],
+  [
+   94,
+   "network_bandwidth_manager",
+   1
+  ],
+  [
+   95,
+   "network_session_manager",
+   1
+  ],
+  [
+   96,
+   "network_session_manager_session_container",
+   4
+  ],
+  [
+   97,
+   "network_bandwidth_manager_tracker_container",
+   1
+  ],
+  [
+   98,
+   "sidecar_exporter",
+   null
+  ],
+  [
+   99,
+   "string_sorter",
+   1
+  ],
+  [
+   100,
+   "string_slicer",
+   1
+  ],
+  [
+   101,
+   "tag_sort",
+   1
+  ],
+  [
+   102,
+   "account_type",
+   2
+  ],
+  [
+   103,
+   "location_context",
+   1
+  ],
+  [
+   104,
+   "gui_session_container",
+   1
+  ],
+  [
+   105,
+   "gui_session_page_data",
+   1
+  ],
+  [
+   106,
+   "gui_session_container_page_notebook",
+   1
+  ],
+  [
+   107,
+   "gui_session_container_page_single",
+   1
+  ],
+  [
+   108,
+   "presentation_import_options",
+   2
+  ],
+  [
+   109,
+   "metadata_single_file_router",
+   3
+  ],
+  [
+   110,
+   "metadata_single_file_importer_txt",
+   4
+  ],
+  [
+   111,
+   "metadata_single_file_importer_media_tags",
+   3
+  ],
+  [
+   112,
+   "string_tag_filter",
+   1
+  ],
+  [
+   113,
+   "metadata_single_file_exporter_json",
+   2
+  ],
+  [
+   114,
+   "metadata_single_file_importer_json",
+   3
+  ],
+  [
+   115,
+   "metadata_single_file_exporter_media_tags",
+   1
+  ],
+  [
+   116,
+   "metadata_single_file_exporter_txt",
+   3
+  ],
+  [
+   117,
+   "metadata_single_file_exporter_media_urls",
+   1
+  ],
+  [
+   118,
+   "metadata_single_file_importer_media_urls",
+   2
+  ],
+  [
+   119,
+   "metadata_single_file_exporter_media_notes",
+   2
+  ],
+  [
+   120,
+   "metadata_single_file_importer_media_notes",
+   1
+  ],
+  [
+   121,
+   "timestamp_data",
+   2
+  ],
+  [
+   122,
+   "metadata_single_file_exporter_media_timestamps",
+   1
+  ],
+  [
+   123,
+   "metadata_single_file_importer_media_timestamps",
+   1
+  ],
+  [
+   124,
+   "petition_header",
+   1
+  ],
+  [
+   125,
+   "string_joiner",
+   2
+  ],
+  [
+   126,
+   "file_filter",
+   1
+  ],
+  [
+   127,
+   "url_class_parameter_fixed_name",
+   3
+  ],
+  [
+   128,
+   "duplicates_auto_resolution_rule",
+   3
+  ],
+  [
+   129,
+   "duplicates_auto_resolution_pair_selector",
+   1
+  ],
+  [
+   130,
+   "duplicates_auto_resolution_pair_comparator_one_file_metadata_conditional",
+   1
+  ],
+  [
+   131,
+   "duplicates_auto_resolution_pair_comparator_two_files_relative_file_info",
+   1
+  ],
+  [
+   132,
+   "metadata_conditional",
+   1
+  ],
+  [
+   133,
+   "parse_formula_nested",
+   2
+  ],
+  [
+   134,
+   "potential_duplicates_search_context",
+   1
+  ],
+  [
+   135,
+   "subsidiary_page_parser",
+   2
+  ],
+  [
+   136,
+   "parse_formula_static",
+   1
+  ],
+  [
+   137,
+   "duplicates_auto_resolution_pair_comparator_two_files_relative_hardcoded",
+   1
+  ],
+  [
+   138,
+   "duplicates_auto_resolution_pair_comparator_two_files_relative_visual_duplicates",
+   1
+  ],
+  [
+   139,
+   "url_domain_mask",
+   1
+  ],
+  [
+   140,
+   "duplicates_auto_resolution_pair_comparator_or",
+   1
+  ],
+  [
+   141,
+   "duplicates_auto_resolution_pair_comparator_and",
+   1
+  ],
+  [
+   142,
+   "service_specifier",
+   1
+  ],
+  [
+   143,
+   "import_options_container",
+   1
+  ],
+  [
+   144,
+   "import_options_manager",
+   1
+  ],
+  [
+   145,
+   "prefetch_import_options",
+   2
+  ],
+  [
+   146,
+   "network_context_settings",
+   null
+  ],
+  [
+   147,
+   "network_context_status",
+   null
+  ],
+  [
+   148,
+   "file_filtering_import_options",
+   1
+  ],
+  [
+   149,
+   "location_import_options",
+   1
+  ],
+  [
+   150,
+   "tag_filtering_import_options",
+   1
+  ],
+  [
+   151,
+   "tag_import_options",
+   1
+  ],
+  [
+   152,
+   "duplicates_auto_resolution_pair_comparator_one_file_hardcoded",
+   1
+  ],
+  [
+   153,
+   "note_import_options",
+   1
+  ],
+  [
+   154,
+   "network_context_record",
+   null
+  ],
+  [
+   155,
+   "executable_manager",
+   1
+  ],
+  [
+   156,
+   "executable_callable_socket",
+   2
+  ],
+  [
+   157,
+   "executable_call_local_process_call",
+   3
+  ],
+  [
+   158,
+   "id_and_name",
+   1
+  ],
+  [
+   159,
+   "executable_call_local_process_input_template_param_processing_rule",
+   1
+  ],
+  [
+   160,
+   "executable_call_local_process_default_launch_file",
+   1
+  ],
+  [
+   161,
+   "executable_call_local_process_default_launch_url",
+   1
+  ],
+  [
+   162,
+   "external_programs_import_options",
+   1
+  ],
+  [
+   163,
+   "external_programs_import_options_single_entry",
+   1
+  ]
+ ],
+ "upgrade_vectors": [
+  {
+   "name": "local process call v1",
+   "stored": [
+    157,
+    1,
+    [
+     "prog",
+     [
+      "%hash%"
+     ],
+     [
+      26,
+      3,
+      [
+       [
+        2,
+        [
+         159,
+         1,
+         [
+          5,
+          "%hash%",
+          [
+           84,
+           1,
+           [
+            26,
+            3,
+            [
+             [
+              2,
+              [
+               55,
+               2,
+               [
+                [
+                 [
+                  2,
+                  "x:"
+                 ]
+                ],
+                "a"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     20,
+     true,
+     false,
+     false
+    ]
+   ],
+   "upgraded": [
+    157,
+    3,
+    [
+     "prog",
+     [
+      "%hash%"
+     ],
+     [
+      26,
+      3,
+      [
+       [
+        2,
+        [
+         159,
+         1,
+         [
+          5,
+          "%hash%",
+          [
+           84,
+           1,
+           [
+            26,
+            3,
+            [
+             [
+              2,
+              [
+               55,
+               2,
+               [
+                [
+                 [
+                  2,
+                  "x:"
+                 ]
+                ],
+                "a"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     20,
+     true,
+     0,
+     "",
+     "utf-8",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "local process call v2",
+   "stored": [
+    157,
+    2,
+    [
+     "prog",
+     [
+      "%hash%"
+     ],
+     [
+      26,
+      3,
+      [
+       [
+        2,
+        [
+         159,
+         1,
+         [
+          5,
+          "%hash%",
+          [
+           84,
+           1,
+           [
+            26,
+            3,
+            [
+             [
+              2,
+              [
+               55,
+               2,
+               [
+                [
+                 [
+                  2,
+                  "x:"
+                 ]
+                ],
+                "a"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     20,
+     true,
+     false
+    ]
+   ],
+   "upgraded": [
+    157,
+    3,
+    [
+     "prog",
+     [
+      "%hash%"
+     ],
+     [
+      26,
+      3,
+      [
+       [
+        2,
+        [
+         159,
+         1,
+         [
+          5,
+          "%hash%",
+          [
+           84,
+           1,
+           [
+            26,
+            3,
+            [
+             [
+              2,
+              [
+               55,
+               2,
+               [
+                [
+                 [
+                  2,
+                  "x:"
+                 ]
+                ],
+                "a"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     20,
+     true,
+     0,
+     "",
+     "utf-8",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "callable socket v1",
+   "stored": [
+    156,
+    "a call",
+    1,
+    [
+     "abababababababababababababababababababababababababababababababab",
+     1,
+     [
+      157,
+      1,
+      [
+       "prog",
+       [
+        "%hash%"
+       ],
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           159,
+           1,
+           [
+            5,
+            "%hash%",
+            [
+             84,
+             1,
+             [
+              26,
+              3,
+              [
+               [
+                2,
+                [
+                 55,
+                 2,
+                 [
+                  [
+                   [
+                    2,
+                    "x:"
+                   ]
+                  ],
+                  "a"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       20,
+       false,
+       true,
+       true
+      ]
+     ]
+    ]
+   ],
+   "upgraded": [
+    156,
+    "a call",
+    2,
+    [
+     "abababababababababababababababababababababababababababababababab",
+     1,
+     [
+      157,
+      3,
+      [
+       "prog",
+       [
+        "%hash%"
+       ],
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           159,
+           1,
+           [
+            5,
+            "%hash%",
+            [
+             84,
+             1,
+             [
+              26,
+              3,
+              [
+               [
+                2,
+                [
+                 55,
+                 2,
+                 [
+                  [
+                   [
+                    2,
+                    "x:"
+                   ]
+                  ],
+                  "a"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       20,
+       false,
+       0,
+       "",
+       "utf-8",
+       0,
+       ""
+      ]
+     ],
+     [
+      58,
+      "response parser",
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "url class parameter v2 with a converter",
+   "stored": [
+    127,
+    2,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     false,
+     "view",
+     [
+      55,
+      2,
+      [
+       [],
+       "example string"
+      ]
+     ]
+    ]
+   ],
+   "upgraded": [
+    127,
+    3,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     false,
+     "view",
+     [
+      84,
+      1,
+      [
+       26,
+       3,
+       []
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "url class parameter v2 with a processor",
+   "stored": [
+    127,
+    2,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     false,
+     "view",
+     [
+      84,
+      1,
+      [
+       26,
+       3,
+       [
+        [
+         2,
+         [
+          55,
+          2,
+          [
+           [
+            [
+             2,
+             "x:"
+            ]
+           ],
+           "a"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "upgraded": [
+    127,
+    3,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     false,
+     "view",
+     [
+      84,
+      1,
+      [
+       26,
+       3,
+       [
+        [
+         2,
+         [
+          55,
+          2,
+          [
+           [
+            [
+             2,
+             "x:"
+            ]
+           ],
+           "a"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "url class parameter v1",
+   "stored": [
+    127,
+    1,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     "view"
+    ]
+   ],
+   "upgraded": [
+    127,
+    3,
+    [
+     "s",
+     [
+      51,
+      1,
+      [
+       0,
+       "view",
+       null,
+       null,
+       "view"
+      ]
+     ],
+     false,
+     "view",
+     [
+      84,
+      1,
+      [
+       26,
+       3,
+       []
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "v688_extended": {
+  "db_version": 688,
+  "executable_calls": [
+   {
+    "call_type": 160,
+    "key": "a335c70388b9389075104c9a8156c04702d5f5c33a5d03f111a88e25571a1a46",
+    "name": "Default OS File Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 1
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: xdg-open %path%",
+    "executable_path": "xdg-open",
+    "importable_response_source_type": 0,
+    "key": "0604178b955767c60936134a1a5c4d3a6a4b8bf6cdecfcb8936f4e243c0e606c",
+    "long_lived": true,
+    "name": "xdg-open",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: gio open %path%",
+    "executable_path": "gio",
+    "importable_response_source_type": 0,
+    "key": "982847c133deed78b52a7dfa5cc3576765fbcde2b7aeb48ccae9c97e93b96c77",
+    "long_lived": true,
+    "name": "gio open (Gnome)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "open",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: kioclient exec %path%",
+    "executable_path": "kioclient",
+    "importable_response_source_type": 0,
+    "key": "4cc7792e53a537f5e01b64a8bec30c43a562e142ade0c5caac2c121e6fc3b2bf",
+    "long_lived": true,
+    "name": "kioclient exec (KDE)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "exec",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %path%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "33a6a49ee601b6cb36656b42c89608e985c19ef5cd0bc65c69b6cd9a700b9164",
+    "long_lived": true,
+    "name": "firefox (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %path%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "056116a54de5f935a7c1ce4e39d62a23453cc66aa630640299279a9fef08fa2e",
+    "long_lived": true,
+    "name": "chrome (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 161,
+    "key": "8ebcf8768cdfe7016b95410d18a4957275547ec7b5cbd1ecd142a9f4a43212a6",
+    "name": "Default OS URL Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 2
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %url%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "eed32fa529303da603f8092da6e5e565892d0f63df1cafde4bcd17354ddfd211",
+    "long_lived": true,
+    "name": "firefox (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %url%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "0391e2796700d858abf31ac263dad08477f191df07e6855e46b6a870ca6498de",
+    "long_lived": true,
+    "name": "chrome (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: /usr/bin/fixture-viewer --hash %hash% %path%",
+    "executable_path": "/usr/bin/fixture-viewer",
+    "importable_response_source_type": 0,
+    "key": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+    "long_lived": false,
+    "name": "fixture viewer",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--hash",
+     "%hash%",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      5,
+      "%hash%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              2,
+              "sha256:"
+             ]
+            ],
+            "abcd"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 30
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: fixture-browser --new-tab %url%",
+    "executable_path": "fixture-browser",
+    "importable_response_source_type": 0,
+    "key": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2",
+    "long_lived": true,
+    "name": "fixture browser",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--new-tab",
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   }
+  ],
+  "nested_versions": [
+   [
+    6,
+    9
+   ],
+   [
+    26,
+    3
+   ],
+   [
+    33,
+    1
+   ],
+   [
+    44,
+    1
+   ],
+   [
+    47,
+    2
+   ],
+   [
+    50,
+    15
+   ],
+   [
+    51,
+    1
+   ],
+   [
+    55,
+    2
+   ],
+   [
+    65,
+    4
+   ],
+   [
+    82,
+    2
+   ],
+   [
+    84,
+    1
+   ],
+   [
+    127,
+    2
+   ],
+   [
+    139,
+    1
+   ],
+   [
+    150,
+    1
+   ],
+   [
+    151,
+    1
+   ],
+   [
+    153,
+    1
+   ],
+   [
+    156,
+    1
+   ],
+   [
+    157,
+    1
+   ],
+   [
+    159,
+    1
+   ],
+   [
+    160,
+    1
+   ],
+   [
+    161,
+    1
+   ]
+  ],
+  "sessions": [
+   {
+    "context_data": "donmai.us",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": null,
+     "https://danbooru.donmai.us/posts": "cf_clearance=xyz",
+     "https://example.com/gallery/1": null,
+     "https://www.example.com/": null
+    },
+    "cookie_tuples": [
+     [
+      "cf_clearance",
+      "xyz",
+      ".danbooru.donmai.us",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": false,
+      "domain": ".danbooru.donmai.us",
+      "expires": 2000000000,
+      "name": "cf_clearance",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "xyz"
+     }
+    ],
+    "last_touched_time": null,
+    "name": "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    "stored_version": 2
+   },
+   {
+    "context_data": "example.com",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://danbooru.donmai.us/posts": null,
+     "https://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://www.example.com/": "sid=abc123; flag"
+    },
+    "cookie_tuples": [
+     [
+      "sid",
+      "abc123",
+      ".example.com",
+      "/",
+      null
+     ],
+     [
+      "pref",
+      "dark mode",
+      "example.com",
+      "/gallery",
+      2000000000
+     ],
+     [
+      "flag",
+      null,
+      "example.com",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": true,
+      "domain": ".example.com",
+      "expires": null,
+      "name": "sid",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "abc123"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "pref",
+      "path": "/gallery",
+      "rest": {},
+      "secure": false,
+      "value": "dark mode"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "flag",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": null
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 1500000000,
+      "name": "old",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "gone"
+     }
+    ],
+    "last_touched_time": null,
+    "name": "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    "stored_version": 2
+   }
+  ],
+  "stored_objects": [
+   [
+    "json_dumps",
+    22,
+    null,
+    8
+   ],
+   [
+    "json_dumps",
+    48,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    53,
+    null,
+    7
+   ],
+   [
+    "json_dumps",
+    75,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    79,
+    null,
+    4
+   ],
+   [
+    "json_dumps",
+    81,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    92,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    94,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    95,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    144,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    155,
+    null,
+    1
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "archive_delete_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "duplicate_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "global",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "main_gui",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_browser",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "preview_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "tags_autocomplete",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "thumbnails",
+    2
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    2
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    2
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "last session",
+    1
+   ]
+  ],
+  "tables": [
+   "alternate_file_group_members",
+   "alternate_file_groups",
+   "analyze_timestamps",
+   "archive_timestamps",
+   "client_files_subfolders",
+   "confirmed_alternate_pairs",
+   "current_client_files_locations",
+   "current_files_15",
+   "current_files_3",
+   "current_files_4",
+   "current_files_5",
+   "current_files_6",
+   "current_files_7",
+   "current_files_8",
+   "current_storage_granularity",
+   "current_tag_parents_10",
+   "current_tag_parents_14",
+   "current_tag_parents_9",
+   "current_tag_siblings_10",
+   "current_tag_siblings_14",
+   "current_tag_siblings_9",
+   "deferred_delete_tables",
+   "deferred_physical_file_deletes",
+   "deferred_physical_thumbnail_deletes",
+   "deleted_files_15",
+   "deleted_files_3",
+   "deleted_files_4",
+   "deleted_files_5",
+   "deleted_files_6",
+   "deleted_files_7",
+   "deleted_files_8",
+   "deleted_tag_parents_10",
+   "deleted_tag_parents_14",
+   "deleted_tag_parents_9",
+   "deleted_tag_siblings_10",
+   "deleted_tag_siblings_14",
+   "deleted_tag_siblings_9",
+   "duplicate_false_positives",
+   "duplicate_file_members",
+   "duplicate_files",
+   "duplicate_files_auto_resolution_rules",
+   "duplicates_files_auto_resolution_rule_count_cache",
+   "file_domain_modified_timestamps",
+   "file_inbox",
+   "file_modified_timestamps",
+   "file_notes",
+   "file_viewing_stats",
+   "files_info",
+   "files_info_forced_filetypes",
+   "has_exif",
+   "has_human_readable_embedded_metadata",
+   "has_icc_profile",
+   "has_iptc",
+   "has_software_source",
+   "has_transparency",
+   "has_xmp",
+   "ideal_client_files_locations",
+   "ideal_thumbnail_override_location",
+   "json_dict",
+   "json_dumps",
+   "json_dumps_hashed",
+   "json_dumps_named",
+   "last_shutdown_work_time",
+   "local_file_deletion_reasons",
+   "local_incdec_ratings",
+   "local_ratings",
+   "options",
+   "pending_files_15",
+   "pending_files_3",
+   "pending_files_4",
+   "pending_files_5",
+   "pending_files_6",
+   "pending_files_7",
+   "pending_files_8",
+   "pending_tag_parents_10",
+   "pending_tag_parents_14",
+   "pending_tag_parents_9",
+   "pending_tag_siblings_10",
+   "pending_tag_siblings_14",
+   "pending_tag_siblings_9",
+   "petitioned_files_15",
+   "petitioned_files_3",
+   "petitioned_files_4",
+   "petitioned_files_5",
+   "petitioned_files_6",
+   "petitioned_files_7",
+   "petitioned_files_8",
+   "petitioned_tag_parents_10",
+   "petitioned_tag_parents_14",
+   "petitioned_tag_parents_9",
+   "petitioned_tag_siblings_10",
+   "petitioned_tag_siblings_14",
+   "petitioned_tag_siblings_9",
+   "pixel_hash_map",
+   "potential_duplicate_pairs",
+   "recent_tags",
+   "remote_thumbnails",
+   "service_directories",
+   "service_directory_file_map",
+   "service_filenames",
+   "service_info",
+   "services",
+   "shape_maintenance_branch_regen",
+   "shape_search_cache",
+   "shape_search_cache_numbers",
+   "shape_vptree",
+   "sqlite_sequence",
+   "sqlite_stat1",
+   "tag_parent_application",
+   "tag_sibling_application",
+   "url_map",
+   "vacuum_timestamps",
+   "version"
+  ],
+  "url_classes": [
+   {
+    "name": "fixture post",
+    "normalised": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "normalised_for_server": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "parameters": [
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "page"
+     },
+     {
+      "default": "en",
+      "default_processed": "en-gb",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              3,
+              "-gb"
+             ]
+            ],
+            "en"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "lang"
+     },
+     {
+      "default": "view",
+      "default_processed": "view",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "s"
+     },
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "id"
+     }
+    ]
+   }
+  ]
+ },
+ "v697_resaved": {
+  "db_version": 697,
+  "executable_calls": [
+   {
+    "call_type": 160,
+    "key": "a335c70388b9389075104c9a8156c04702d5f5c33a5d03f111a88e25571a1a46",
+    "name": "Default OS File Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 1
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: xdg-open %path%",
+    "executable_path": "xdg-open",
+    "importable_response_source_type": 0,
+    "key": "0604178b955767c60936134a1a5c4d3a6a4b8bf6cdecfcb8936f4e243c0e606c",
+    "long_lived": true,
+    "name": "xdg-open",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: gio open %path%",
+    "executable_path": "gio",
+    "importable_response_source_type": 0,
+    "key": "982847c133deed78b52a7dfa5cc3576765fbcde2b7aeb48ccae9c97e93b96c77",
+    "long_lived": true,
+    "name": "gio open (Gnome)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "open",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: kioclient exec %path%",
+    "executable_path": "kioclient",
+    "importable_response_source_type": 0,
+    "key": "4cc7792e53a537f5e01b64a8bec30c43a562e142ade0c5caac2c121e6fc3b2bf",
+    "long_lived": true,
+    "name": "kioclient exec (KDE)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "exec",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %path%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "33a6a49ee601b6cb36656b42c89608e985c19ef5cd0bc65c69b6cd9a700b9164",
+    "long_lived": true,
+    "name": "firefox (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %path%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "056116a54de5f935a7c1ce4e39d62a23453cc66aa630640299279a9fef08fa2e",
+    "long_lived": true,
+    "name": "chrome (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 161,
+    "key": "8ebcf8768cdfe7016b95410d18a4957275547ec7b5cbd1ecd142a9f4a43212a6",
+    "name": "Default OS URL Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 2
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %url%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "eed32fa529303da603f8092da6e5e565892d0f63df1cafde4bcd17354ddfd211",
+    "long_lived": true,
+    "name": "firefox (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %url%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "0391e2796700d858abf31ac263dad08477f191df07e6855e46b6a870ca6498de",
+    "long_lived": true,
+    "name": "chrome (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: /usr/bin/fixture-viewer --hash %hash% %path%",
+    "executable_path": "/usr/bin/fixture-viewer",
+    "importable_response_source_type": 0,
+    "key": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+    "long_lived": false,
+    "name": "fixture viewer",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--hash",
+     "%hash%",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      5,
+      "%hash%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              2,
+              "sha256:"
+             ]
+            ],
+            "abcd"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 30
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: fixture-browser --new-tab %url%",
+    "executable_path": "fixture-browser",
+    "importable_response_source_type": 0,
+    "key": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2",
+    "long_lived": true,
+    "name": "fixture browser",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--new-tab",
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   }
+  ],
+  "nested_versions": [
+   [
+    6,
+    9
+   ],
+   [
+    26,
+    3
+   ],
+   [
+    33,
+    1
+   ],
+   [
+    44,
+    1
+   ],
+   [
+    47,
+    2
+   ],
+   [
+    50,
+    15
+   ],
+   [
+    51,
+    1
+   ],
+   [
+    55,
+    2
+   ],
+   [
+    58,
+    3
+   ],
+   [
+    65,
+    4
+   ],
+   [
+    82,
+    2
+   ],
+   [
+    84,
+    1
+   ],
+   [
+    127,
+    3
+   ],
+   [
+    139,
+    1
+   ],
+   [
+    150,
+    1
+   ],
+   [
+    151,
+    1
+   ],
+   [
+    153,
+    1
+   ],
+   [
+    156,
+    2
+   ],
+   [
+    157,
+    3
+   ],
+   [
+    159,
+    1
+   ],
+   [
+    160,
+    1
+   ],
+   [
+    161,
+    1
+   ]
+  ],
+  "sessions": [
+   {
+    "context_data": "donmai.us",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": null,
+     "https://danbooru.donmai.us/posts": "cf_clearance=xyz",
+     "https://example.com/gallery/1": null,
+     "https://www.example.com/": null
+    },
+    "cookie_tuples": [
+     [
+      "cf_clearance",
+      "xyz",
+      ".danbooru.donmai.us",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": false,
+      "domain": ".danbooru.donmai.us",
+      "expires": 2000000000,
+      "name": "cf_clearance",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "xyz"
+     }
+    ],
+    "last_touched_time": 1796951383,
+    "name": "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    "stored_version": 4
+   },
+   {
+    "context_data": "example.com",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://danbooru.donmai.us/posts": null,
+     "https://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://www.example.com/": "sid=abc123; flag"
+    },
+    "cookie_tuples": [
+     [
+      "sid",
+      "abc123",
+      ".example.com",
+      "/",
+      null
+     ],
+     [
+      "pref",
+      "dark mode",
+      "example.com",
+      "/gallery",
+      2000000000
+     ],
+     [
+      "flag",
+      null,
+      "example.com",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": true,
+      "domain": ".example.com",
+      "expires": null,
+      "name": "sid",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "abc123"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "pref",
+      "path": "/gallery",
+      "rest": {},
+      "secure": false,
+      "value": "dark mode"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "flag",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": null
+     }
+    ],
+    "last_touched_time": 1796951383,
+    "name": "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    "stored_version": 4
+   }
+  ],
+  "stored_objects": [
+   [
+    "json_dumps",
+    22,
+    null,
+    8
+   ],
+   [
+    "json_dumps",
+    48,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    53,
+    null,
+    7
+   ],
+   [
+    "json_dumps",
+    75,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    79,
+    null,
+    4
+   ],
+   [
+    "json_dumps",
+    81,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    92,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    94,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    95,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    144,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    155,
+    null,
+    1
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "archive_delete_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "duplicate_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "global",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "main_gui",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_browser",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "preview_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "tags_autocomplete",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "thumbnails",
+    2
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    4
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    4
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "last session",
+    1
+   ]
+  ],
+  "tables": [
+   "alternate_file_group_members",
+   "alternate_file_groups",
+   "analyze_timestamps",
+   "archive_timestamps",
+   "client_files_subfolders",
+   "confirmed_alternate_pairs",
+   "current_client_files_locations",
+   "current_files_15",
+   "current_files_3",
+   "current_files_4",
+   "current_files_5",
+   "current_files_6",
+   "current_files_7",
+   "current_files_8",
+   "current_storage_granularity",
+   "current_tag_parents_10",
+   "current_tag_parents_14",
+   "current_tag_parents_9",
+   "current_tag_siblings_10",
+   "current_tag_siblings_14",
+   "current_tag_siblings_9",
+   "deferred_delete_tables",
+   "deferred_physical_file_deletes",
+   "deferred_physical_thumbnail_deletes",
+   "deleted_files_15",
+   "deleted_files_3",
+   "deleted_files_4",
+   "deleted_files_5",
+   "deleted_files_6",
+   "deleted_files_7",
+   "deleted_files_8",
+   "deleted_tag_parents_10",
+   "deleted_tag_parents_14",
+   "deleted_tag_parents_9",
+   "deleted_tag_siblings_10",
+   "deleted_tag_siblings_14",
+   "deleted_tag_siblings_9",
+   "duplicate_false_positives",
+   "duplicate_file_members",
+   "duplicate_files",
+   "duplicate_files_auto_resolution_rules",
+   "duplicates_files_auto_resolution_rule_count_cache",
+   "file_domain_modified_timestamps",
+   "file_inbox",
+   "file_modified_timestamps",
+   "file_notes",
+   "file_viewing_stats",
+   "files_info",
+   "files_info_forced_filetypes",
+   "has_exif",
+   "has_human_readable_embedded_metadata",
+   "has_icc_profile",
+   "has_iptc",
+   "has_software_source",
+   "has_transparency",
+   "has_xmp",
+   "ideal_client_files_locations",
+   "ideal_thumbnail_override_location",
+   "json_dict",
+   "json_dumps",
+   "json_dumps_hashed",
+   "json_dumps_named",
+   "local_file_deletion_reasons",
+   "local_incdec_ratings",
+   "local_ratings",
+   "options",
+   "pending_files_15",
+   "pending_files_3",
+   "pending_files_4",
+   "pending_files_5",
+   "pending_files_6",
+   "pending_files_7",
+   "pending_files_8",
+   "pending_tag_parents_10",
+   "pending_tag_parents_14",
+   "pending_tag_parents_9",
+   "pending_tag_siblings_10",
+   "pending_tag_siblings_14",
+   "pending_tag_siblings_9",
+   "petitioned_files_15",
+   "petitioned_files_3",
+   "petitioned_files_4",
+   "petitioned_files_5",
+   "petitioned_files_6",
+   "petitioned_files_7",
+   "petitioned_files_8",
+   "petitioned_tag_parents_10",
+   "petitioned_tag_parents_14",
+   "petitioned_tag_parents_9",
+   "petitioned_tag_siblings_10",
+   "petitioned_tag_siblings_14",
+   "petitioned_tag_siblings_9",
+   "pixel_hash_map",
+   "potential_duplicate_pairs",
+   "recent_tags",
+   "remote_thumbnails",
+   "service_directories",
+   "service_directory_file_map",
+   "service_filenames",
+   "service_info",
+   "services",
+   "shape_maintenance_branch_regen",
+   "shape_search_cache",
+   "shape_search_cache_numbers",
+   "shape_vptree",
+   "sqlite_sequence",
+   "sqlite_stat1",
+   "tag_parent_application",
+   "tag_sibling_application",
+   "url_map",
+   "vacuum_timestamps",
+   "version"
+  ],
+  "url_classes": [
+   {
+    "name": "fixture post",
+    "normalised": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "normalised_for_server": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "parameters": [
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "page"
+     },
+     {
+      "default": "en",
+      "default_processed": "en-gb",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              3,
+              "-gb"
+             ]
+            ],
+            "en"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "lang"
+     },
+     {
+      "default": "view",
+      "default_processed": "view",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "s"
+     },
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "id"
+     }
+    ]
+   }
+  ]
+ },
+ "v697_upgraded": {
+  "db_version": 697,
+  "executable_calls": [
+   {
+    "call_type": 160,
+    "key": "a335c70388b9389075104c9a8156c04702d5f5c33a5d03f111a88e25571a1a46",
+    "name": "Default OS File Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 1
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: xdg-open %path%",
+    "executable_path": "xdg-open",
+    "importable_response_source_type": 0,
+    "key": "0604178b955767c60936134a1a5c4d3a6a4b8bf6cdecfcb8936f4e243c0e606c",
+    "long_lived": true,
+    "name": "xdg-open",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: gio open %path%",
+    "executable_path": "gio",
+    "importable_response_source_type": 0,
+    "key": "982847c133deed78b52a7dfa5cc3576765fbcde2b7aeb48ccae9c97e93b96c77",
+    "long_lived": true,
+    "name": "gio open (Gnome)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "open",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: kioclient exec %path%",
+    "executable_path": "kioclient",
+    "importable_response_source_type": 0,
+    "key": "4cc7792e53a537f5e01b64a8bec30c43a562e142ade0c5caac2c121e6fc3b2bf",
+    "long_lived": true,
+    "name": "kioclient exec (KDE)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "exec",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %path%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "33a6a49ee601b6cb36656b42c89608e985c19ef5cd0bc65c69b6cd9a700b9164",
+    "long_lived": true,
+    "name": "firefox (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %path%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "056116a54de5f935a7c1ce4e39d62a23453cc66aa630640299279a9fef08fa2e",
+    "long_lived": true,
+    "name": "chrome (file path)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 161,
+    "key": "8ebcf8768cdfe7016b95410d18a4957275547ec7b5cbd1ecd142a9f4a43212a6",
+    "name": "Default OS URL Launch",
+    "page_parser_name": "response parser",
+    "pipeline_type": 2
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: firefox %url%",
+    "executable_path": "firefox",
+    "importable_response_source_type": 0,
+    "key": "eed32fa529303da603f8092da6e5e565892d0f63df1cafde4bcd17354ddfd211",
+    "long_lived": true,
+    "name": "firefox (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: google-chrome %url%",
+    "executable_path": "google-chrome",
+    "importable_response_source_type": 0,
+    "key": "0391e2796700d858abf31ac263dad08477f191df07e6855e46b6a870ca6498de",
+    "long_lived": true,
+    "name": "chrome (URL)",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: /usr/bin/fixture-viewer --hash %hash% %path%",
+    "executable_path": "/usr/bin/fixture-viewer",
+    "importable_response_source_type": 0,
+    "key": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+    "long_lived": false,
+    "name": "fixture viewer",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--hash",
+     "%hash%",
+     "%path%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 1,
+    "rules": [
+     [
+      5,
+      "%hash%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              2,
+              "sha256:"
+             ]
+            ],
+            "abcd"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      0,
+      "%path%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 30
+   },
+   {
+    "call_type": 157,
+    "command_description": "CALL: fixture-browser --new-tab %url%",
+    "executable_path": "fixture-browser",
+    "importable_response_source_type": 0,
+    "key": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2",
+    "long_lived": true,
+    "name": "fixture browser",
+    "page_parser_name": "response parser",
+    "parameter_templates": [
+     "--new-tab",
+     "%url%"
+    ],
+    "parsable_response_encoding": "utf-8",
+    "parsable_response_name": "",
+    "parsable_response_source_type": 0,
+    "pipeline_type": 2,
+    "rules": [
+     [
+      2,
+      "%url%",
+      [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ]
+     ]
+    ],
+    "timeout": 15
+   }
+  ],
+  "nested_versions": [
+   [
+    6,
+    9
+   ],
+   [
+    26,
+    3
+   ],
+   [
+    33,
+    1
+   ],
+   [
+    44,
+    1
+   ],
+   [
+    47,
+    2
+   ],
+   [
+    50,
+    15
+   ],
+   [
+    51,
+    1
+   ],
+   [
+    55,
+    2
+   ],
+   [
+    65,
+    4
+   ],
+   [
+    82,
+    2
+   ],
+   [
+    84,
+    1
+   ],
+   [
+    127,
+    2
+   ],
+   [
+    139,
+    1
+   ],
+   [
+    150,
+    1
+   ],
+   [
+    151,
+    1
+   ],
+   [
+    153,
+    1
+   ],
+   [
+    156,
+    1
+   ],
+   [
+    157,
+    1
+   ],
+   [
+    159,
+    1
+   ],
+   [
+    160,
+    1
+   ],
+   [
+    161,
+    1
+   ]
+  ],
+  "sessions": [
+   {
+    "context_data": "donmai.us",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": null,
+     "https://danbooru.donmai.us/posts": "cf_clearance=xyz",
+     "https://example.com/gallery/1": null,
+     "https://www.example.com/": null
+    },
+    "cookie_tuples": [
+     [
+      "cf_clearance",
+      "xyz",
+      ".danbooru.donmai.us",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": false,
+      "domain": ".danbooru.donmai.us",
+      "expires": 2000000000,
+      "name": "cf_clearance",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "xyz"
+     }
+    ],
+    "last_touched_time": 1796951383,
+    "name": "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    "stored_version": 4
+   },
+   {
+    "context_data": "example.com",
+    "context_type": 2,
+    "cookie_headers": {
+     "http://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://danbooru.donmai.us/posts": null,
+     "https://example.com/gallery/1": "pref=dark mode; sid=abc123; flag",
+     "https://www.example.com/": "sid=abc123; flag"
+    },
+    "cookie_tuples": [
+     [
+      "sid",
+      "abc123",
+      ".example.com",
+      "/",
+      null
+     ],
+     [
+      "pref",
+      "dark mode",
+      "example.com",
+      "/gallery",
+      2000000000
+     ],
+     [
+      "flag",
+      null,
+      "example.com",
+      "/",
+      2000000000
+     ]
+    ],
+    "cookies": [
+     {
+      "discard": true,
+      "domain": ".example.com",
+      "expires": null,
+      "name": "sid",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": "abc123"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "pref",
+      "path": "/gallery",
+      "rest": {},
+      "secure": false,
+      "value": "dark mode"
+     },
+     {
+      "discard": false,
+      "domain": "example.com",
+      "expires": 2000000000,
+      "name": "flag",
+      "path": "/",
+      "rest": {},
+      "secure": false,
+      "value": null
+     }
+    ],
+    "last_touched_time": 1796951383,
+    "name": "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    "stored_version": 4
+   }
+  ],
+  "stored_objects": [
+   [
+    "json_dumps",
+    22,
+    null,
+    8
+   ],
+   [
+    "json_dumps",
+    48,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    53,
+    null,
+    7
+   ],
+   [
+    "json_dumps",
+    75,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    79,
+    null,
+    4
+   ],
+   [
+    "json_dumps",
+    81,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    92,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    94,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    95,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    144,
+    null,
+    1
+   ],
+   [
+    "json_dumps",
+    155,
+    null,
+    1
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "archive_delete_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "duplicate_filter",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "global",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "main_gui",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_browser",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "media_viewer_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "preview_media_window",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "tags_autocomplete",
+    2
+   ],
+   [
+    "json_dumps_named",
+    2,
+    "thumbnails",
+    2
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "5537856accebebb323689c3a4f34b6935ec37af645a2d273f4ed5e24c5db0f55",
+    4
+   ],
+   [
+    "json_dumps_named",
+    96,
+    "f3b4bc02dca9e1b21e4350f4a8591dded2d11cf3a0ac003a0e2b2d14190beda0",
+    4
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "exit session",
+    1
+   ],
+   [
+    "json_dumps_named",
+    104,
+    "last session",
+    1
+   ]
+  ],
+  "tables": [
+   "alternate_file_group_members",
+   "alternate_file_groups",
+   "analyze_timestamps",
+   "archive_timestamps",
+   "client_files_subfolders",
+   "confirmed_alternate_pairs",
+   "current_client_files_locations",
+   "current_files_15",
+   "current_files_3",
+   "current_files_4",
+   "current_files_5",
+   "current_files_6",
+   "current_files_7",
+   "current_files_8",
+   "current_storage_granularity",
+   "current_tag_parents_10",
+   "current_tag_parents_14",
+   "current_tag_parents_9",
+   "current_tag_siblings_10",
+   "current_tag_siblings_14",
+   "current_tag_siblings_9",
+   "deferred_delete_tables",
+   "deferred_physical_file_deletes",
+   "deferred_physical_thumbnail_deletes",
+   "deleted_files_15",
+   "deleted_files_3",
+   "deleted_files_4",
+   "deleted_files_5",
+   "deleted_files_6",
+   "deleted_files_7",
+   "deleted_files_8",
+   "deleted_tag_parents_10",
+   "deleted_tag_parents_14",
+   "deleted_tag_parents_9",
+   "deleted_tag_siblings_10",
+   "deleted_tag_siblings_14",
+   "deleted_tag_siblings_9",
+   "duplicate_false_positives",
+   "duplicate_file_members",
+   "duplicate_files",
+   "duplicate_files_auto_resolution_rules",
+   "duplicates_files_auto_resolution_rule_count_cache",
+   "file_domain_modified_timestamps",
+   "file_inbox",
+   "file_modified_timestamps",
+   "file_notes",
+   "file_viewing_stats",
+   "files_info",
+   "files_info_forced_filetypes",
+   "has_exif",
+   "has_human_readable_embedded_metadata",
+   "has_icc_profile",
+   "has_iptc",
+   "has_software_source",
+   "has_transparency",
+   "has_xmp",
+   "ideal_client_files_locations",
+   "ideal_thumbnail_override_location",
+   "json_dict",
+   "json_dumps",
+   "json_dumps_hashed",
+   "json_dumps_named",
+   "local_file_deletion_reasons",
+   "local_incdec_ratings",
+   "local_ratings",
+   "options",
+   "pending_files_15",
+   "pending_files_3",
+   "pending_files_4",
+   "pending_files_5",
+   "pending_files_6",
+   "pending_files_7",
+   "pending_files_8",
+   "pending_tag_parents_10",
+   "pending_tag_parents_14",
+   "pending_tag_parents_9",
+   "pending_tag_siblings_10",
+   "pending_tag_siblings_14",
+   "pending_tag_siblings_9",
+   "petitioned_files_15",
+   "petitioned_files_3",
+   "petitioned_files_4",
+   "petitioned_files_5",
+   "petitioned_files_6",
+   "petitioned_files_7",
+   "petitioned_files_8",
+   "petitioned_tag_parents_10",
+   "petitioned_tag_parents_14",
+   "petitioned_tag_parents_9",
+   "petitioned_tag_siblings_10",
+   "petitioned_tag_siblings_14",
+   "petitioned_tag_siblings_9",
+   "pixel_hash_map",
+   "potential_duplicate_pairs",
+   "recent_tags",
+   "remote_thumbnails",
+   "service_directories",
+   "service_directory_file_map",
+   "service_filenames",
+   "service_info",
+   "services",
+   "shape_maintenance_branch_regen",
+   "shape_search_cache",
+   "shape_search_cache_numbers",
+   "shape_vptree",
+   "sqlite_sequence",
+   "sqlite_stat1",
+   "tag_parent_application",
+   "tag_sibling_application",
+   "url_map",
+   "vacuum_timestamps",
+   "version"
+  ],
+  "url_classes": [
+   {
+    "name": "fixture post",
+    "normalised": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "normalised_for_server": {
+     "https://example.com/index.php?id=123&page=post": "https://example.com/index.php?id=123&lang=en-gb&page=post&s=view",
+     "https://example.com/index.php?id=123&page=post&lang=fr&s=view": "https://example.com/index.php?id=123&lang=fr&page=post&s=view"
+    },
+    "parameters": [
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "page"
+     },
+     {
+      "default": "en",
+      "default_processed": "en-gb",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        [
+         [
+          2,
+          [
+           55,
+           2,
+           [
+            [
+             [
+              3,
+              "-gb"
+             ]
+            ],
+            "en"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "lang"
+     },
+     {
+      "default": "view",
+      "default_processed": "view",
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "s"
+     },
+     {
+      "default": null,
+      "default_processed": null,
+      "default_processor": [
+       84,
+       1,
+       [
+        26,
+        3,
+        []
+       ]
+      ],
+      "is_ephemeral": false,
+      "name": "id"
+     }
+    ]
+   }
+  ]
+ }
+}
