@@ -5,7 +5,9 @@
 //! v688 database and normalises it to v688's meaning, applying the
 //! reference's `_UpdateSerialisableInfo` upgrades where an object might not
 //! have been re-saved since an older version (these are all small field
-//! additions with defaults). Objects newer than v688 are rejected.
+//! additions with defaults). Objects newer than v688 are rejected, but for
+//! the four types v697 changed (sessions, URL class parameters, callable
+//! sockets and local process calls), accepted up to v697's versions.
 //!
 //! | object | type | versions accepted |
 //! |---|---|---|
@@ -18,8 +20,8 @@
 //! | [`LocationContext`], [`TagContext`] | 103, 80 | 1, 1-2 |
 //! | [`ClientOptions`] | 22 | 8 (every v688 database; see its docs) |
 //! | [`DuplicateMergeOptions`] / [`NoteImportOptions`] (in the client options) | 43 / 153 | 8 / 1 |
-//! | [`domain::url_class_settings`] (domain manager: URL classes, parser links) | 53 | 7 (URL classes 15; see its docs) |
-//! | [`NetworkSession`] (cookies; a pickled jar, see [`crate::pickle`]) | 96 | 1, 2 |
+//! | [`domain::url_class_settings`] (domain manager: URL classes, parser links) | 53 | 7 (URL classes 15, parameters 1-2, or 3 from v697; see its docs) |
+//! | [`NetworkSession`] (cookies; a pickled jar, see [`crate::pickle`], or v697's tuples) | 96 | 1, 2 (v688), 3, 4 (v697) |
 //! | [`domain::custom_headers`] (domain manager: custom HTTP headers) | 53 | 7 |
 //! | [`parsers::downloaders`] (domain manager: GUGs 69/70, page parsers 58 with content parsers 30, subsidiary parsers 135 and formulas) | 53 | 7 (GUGs 1, page parsers 3, content parsers 7; see [`parsers`]) |
 //! | [`import_options::manager`] (import option defaults; see [`import_options`]) | 144 | 1 |

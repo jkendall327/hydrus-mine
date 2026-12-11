@@ -3,9 +3,13 @@
 //!
 //! Only what URL handling needs is decoded here; custom headers are below,
 //! GUGs and parsers in [`super::parsers`], and the rest of the manager
-//! (default import options) stays in the verbatim copy the importer keeps. Every object is accepted at the version v688 writes;
-//! the few older versions with trivial upgrades are upgraded, anything else
-//! is refused (the verbatim copy is kept either way).
+//! (default import options) stays in the verbatim copy the importer keeps.
+//! Every object is accepted at the version v688 writes; the few older
+//! versions with trivial upgrades are upgraded, anything else is refused
+//! (the verbatim copy is kept either way). The one object v697
+//! changed, the URL class fixed-name parameter, is also accepted at v697's
+//! version 3 (the same fields; see [`url_parameter`]'s note on the default
+//! value's processor).
 
 use hydrus_core::url::class::{GalleryIndex, GalleryIndexPosition, Referral, ReferralMode};
 use hydrus_core::url::strings::{
@@ -357,14 +361,16 @@ fn domain_mask(object: &SerialisableObject) -> DecodeResult<DomainMask> {
     ))
 }
 
-fn url_parameter(object: &SerialisableObject) -> DecodeResult<UrlParameter> {
+/// Decode a URL class fixed-name parameter (versions 1 and 2 from v688, 3
+/// from v697).
+pub fn url_parameter(object: &SerialisableObject) -> DecodeResult<UrlParameter> {
     let k = URL_CLASS_PARAMETER;
-    expect(object, k, &[1, 2])?;
+    expect(object, k, &[1, 2, 3])?;
     let info = object.info();
     let items = list(k, &info, "parameter")?;
     let (name, value, ephemeral, default, processor) = match (object.version, items) {
         (1, [name, value, default]) => (name, value, false, default, None),
-        (2, [name, value, ephemeral, default, processor]) => (
+        (2 | 3, [name, value, ephemeral, default, processor]) => (
             name,
             value,
             boolean(k, ephemeral, "ephemeral")?,
@@ -378,9 +384,21 @@ fn url_parameter(object: &SerialisableObject) -> DecodeResult<UrlParameter> {
         value: string_match(&nested(k, value, "parameter test")?)?,
         ephemeral,
         default: opt_string(k, default, "parameter default")?,
-        // a v1 parameter's upgrade leaves a processor that never runs
         default_processor: match processor {
-            Some(p) => string_processor(&nested(k, p, "default processor")?)?,
+            Some(p) => {
+                let processor = nested(k, p, "default processor")?;
+                // v688's own v1 -> v2 upgrade stores a StringConverter here,
+                // where a StringProcessor belongs. v688 then falls back to
+                // the unprocessed default (`GetDefaultValue` catches the
+                // error) and v697's v2 -> v3 upgrade replaces it with an
+                // empty processor: the same thing.
+                if object.version == 2 && processor.kind != STRING_PROCESSOR {
+                    StringProcessor::default()
+                } else {
+                    string_processor(&processor)?
+                }
+            }
+            // a v1 parameter's upgrade leaves a processor that never runs
             None => StringProcessor::default(),
         },
     })

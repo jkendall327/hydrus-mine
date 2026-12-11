@@ -548,3 +548,56 @@ fn tag_text_matches_definitions() {
     // the reference stores ":)" as namespace "" and subtag ":)", shown as "::)"
     assert!(tags.iter().any(|(_, t)| t.as_str() == "::)"));
 }
+
+/// The v697 fixtures (`oracle/make_v697_fixtures.py`) are `v688_extended`
+/// updated by the v697 client and saved again: every table in them is one
+/// v688 has, and every primary table reads exactly as in the v688 database
+/// they came from (the stored objects aside: `v697.rs` checks those).
+#[test]
+fn v697_tables_read_as_their_v688_source() {
+    let classification = basic().expected["table_classification"].clone();
+    let classification = classification.as_object().unwrap();
+    let open = |name: &str| {
+        let dir = hydrus_testkit::legacy_fixture(name);
+        let db = LegacyDb::open(dir.path()).unwrap();
+        (dir, db)
+    };
+    let (_source_dir, source) = open("v688_extended");
+    for name in ["v697_upgraded", "v697_resaved"] {
+        let (_dir, db) = open(name);
+        let mut checked = 0;
+        for (schema, _) in hydrus_legacy::db::DATABASE_FILES {
+            for table in db.table_names(schema).unwrap() {
+                let qualified = format!("{schema}.{table}");
+                // (v697's v695 update analyzes the file maintenance queue,
+                // so the caches database has SQLite's statistics table too)
+                if qualified == "external_caches.sqlite_stat1" {
+                    continue;
+                }
+                let Some(class) = classification.get(&qualified) else {
+                    panic!("{name}: {qualified} is not classified");
+                };
+                if class != "primary"
+                    || [
+                        "json_dumps",
+                        "json_dumps_named",
+                        "json_dumps_hashed",
+                        "options",
+                    ]
+                    .contains(&table.as_str())
+                {
+                    continue;
+                }
+                let rows = reader_rows(&db, &qualified)
+                    .unwrap_or_else(|| panic!("no reader covers primary table {qualified}"));
+                assert_eq!(
+                    rows,
+                    reader_rows(&source, &qualified).unwrap(),
+                    "{name}: {qualified}"
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked > 100, "{name}: only {checked} tables checked");
+    }
+}

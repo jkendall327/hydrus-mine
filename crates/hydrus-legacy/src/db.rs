@@ -48,8 +48,15 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
 use crate::error::{LegacyError, Result};
 
-/// The only reference database version this crate reads.
-pub const SUPPORTED_VERSION: u32 = hydrus_core::REFERENCE_VERSION;
+/// The reference database versions this crate reads: v688, the reference
+/// hydrus-rs ports, and v697, which a v688 database becomes when the v697
+/// client updates it (its update steps and object formats are read as such;
+/// see the crate docs). Decoupled from [`hydrus_core::REFERENCE_VERSION`],
+/// which stays the version whose behaviour hydrus-rs emulates.
+pub const SUPPORTED_VERSIONS: [u32; 2] = [688, NEWEST_SUPPORTED_VERSION];
+
+/// The newest reference database version this crate reads.
+pub const NEWEST_SUPPORTED_VERSION: u32 = 697;
 
 /// The database files and the schema names the reference attaches them as.
 pub const DATABASE_FILES: [(&str, &str); 4] = [
@@ -125,12 +132,13 @@ impl ServiceInfo {
     }
 }
 
-/// A read-only view of a reference (v688) client database directory.
+/// A read-only view of a reference (v688 or v697) client database directory.
 #[derive(Debug)]
 pub struct LegacyDb {
     connection: Connection,
     db_dir: PathBuf,
     mode: OpenMode,
+    version: u32,
     batch_size: Cell<usize>,
     services: Vec<ServiceInfo>,
 }
@@ -144,8 +152,8 @@ impl LegacyDb {
     /// Open a database directory.
     ///
     /// Fails with [`LegacyError::UnsupportedVersion`] unless the database is
-    /// exactly version 688: older databases must first be updated by
-    /// running the v688 reference client on them.
+    /// version 688 or 697 ([`SUPPORTED_VERSIONS`]): any other must first be
+    /// updated by running the v697 reference client on it.
     pub fn open_with(db_dir: impl AsRef<Path>, options: OpenOptions) -> Result<LegacyDb> {
         let db_dir = db_dir.as_ref();
         let db_dir = std::fs::canonicalize(db_dir).map_err(|source| LegacyError::Io {
@@ -177,7 +185,7 @@ impl LegacyDb {
         let connection = Connection::open_with_flags(&main, flags)?;
         connection.busy_timeout(options.busy_timeout)?;
         connection.pragma_update(None, "query_only", true)?;
-        check_version(&connection, db_dir)?;
+        let version = check_version(&connection, db_dir)?;
         for (schema, file) in &DATABASE_FILES[1..] {
             let uri = sqlite_uri(&db_dir.join(file), mode);
             connection.execute(&format!("ATTACH DATABASE ?1 AS {schema}"), [uri])?;
@@ -186,6 +194,7 @@ impl LegacyDb {
             connection,
             db_dir: db_dir.to_owned(),
             mode,
+            version,
             batch_size: Cell::new(options.batch_size.max(1)),
             services: Vec::new(),
         };
@@ -202,6 +211,11 @@ impl LegacyDb {
     /// The mode the files were actually opened in.
     pub fn mode(&self) -> OpenMode {
         self.mode
+    }
+
+    /// The database's version: one of [`SUPPORTED_VERSIONS`].
+    pub fn version(&self) -> u32 {
+        self.version
     }
 
     pub(crate) fn connection(&self) -> &Connection {
@@ -353,7 +367,7 @@ impl std::fmt::Debug for Snapshot<'_> {
     }
 }
 
-fn check_version(connection: &Connection, db_dir: &Path) -> Result<()> {
+fn check_version(connection: &Connection, db_dir: &Path) -> Result<u32> {
     let has_version_table: Option<i64> = connection
         .query_row(
             "SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'version'",
@@ -376,16 +390,18 @@ fn check_version(connection: &Connection, db_dir: &Path) -> Result<()> {
             reason: "client.db has an empty version table".into(),
         });
     };
-    if version == i64::from(SUPPORTED_VERSION) {
-        return Ok(());
+    if let Some(&supported) = SUPPORTED_VERSIONS
+        .iter()
+        .find(|&&supported| i64::from(supported) == version)
+    {
+        return Ok(supported);
     }
     Err(LegacyError::UnsupportedVersion {
         found: version,
-        supported: SUPPORTED_VERSION,
-        advice: if version < i64::from(SUPPORTED_VERSION) {
-            "update it first by running hydrus client v688 on it once, then import again"
+        advice: if version < i64::from(NEWEST_SUPPORTED_VERSION) {
+            "update it first by running hydrus client v697 on it once, then import again"
         } else {
-            "it was written by a newer hydrus client; import from a v688 backup instead"
+            "it was written by a newer hydrus client than v697; import from a v697 (or v688) backup instead"
         },
     })
 }

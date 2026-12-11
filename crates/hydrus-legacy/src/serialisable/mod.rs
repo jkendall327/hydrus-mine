@@ -52,7 +52,7 @@ pub enum SerialisableError {
         found: SerialisableType,
     },
 
-    #[error("{kind} version {version} is newer than v688's version {current}")]
+    #[error("{kind} version {version} is newer than the newest this reads, version {current}")]
     FutureVersion {
         kind: SerialisableType,
         version: u32,
@@ -262,9 +262,11 @@ impl SerialisableObject {
         }
     }
 
-    /// Reject objects stored by a newer reference version than v688.
+    /// Reject objects stored by a newer reference version than the importer
+    /// reads ([`SerialisableType::readable_version`]: v697's, where it is
+    /// newer than v688's).
     pub fn check_not_future(&self) -> Result<(), SerialisableError> {
-        match self.kind.current_version() {
+        match self.kind.readable_version() {
             Some(current) if self.version > current => Err(SerialisableError::FutureVersion {
                 kind: self.kind,
                 version: self.version,

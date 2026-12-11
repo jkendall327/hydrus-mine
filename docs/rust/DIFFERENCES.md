@@ -1033,6 +1033,20 @@ deleted sidecars by `crates/hydrus-download/tests/local_import.rs`.
   from then on (new requests use new timeouts, proxies and HTTPS checks,
   and the new job limits; a request already going keeps its slot).
 
+- **A v697 database imports as its v688 source would.** `hydrus
+  import-legacy` reads v697 databases as well as v688 ones
+  (`oracle/make_v697_fixtures.py`; DECISIONS 2026-12-11). Dropped: a
+  network session's last-touched time (v688 expires no idle session's
+  cookies); a callable socket's page parser and a local process call's
+  response-parsing settings and name (v688 has no use for a call's output);
+  v697's options keys. v697 itself had already dropped cookies' secure flag
+  and other attributes and expired cookies, so those come across as v697
+  left them. A local process call v697 wrote is "hide terminal" and text
+  mode, as v697's update makes it. External calls using v697's new hash
+  parameters (md5, sha1, sha512) or its "single file metadata" pipeline
+  are refused by the external-call decoder; registered calls are not
+  migrated from either version anyway (below).
+
 ## Downloading (`hydrus-download`)
 
 - **An unexpected failure's note is its message**, without the Python

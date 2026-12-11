@@ -13,13 +13,9 @@ pub enum LegacyError {
 
     /// The database was written by a different version of the reference client.
     #[error(
-        "this database is hydrus version {found}, but only version {supported} can be read; {advice}"
+        "this database is hydrus version {found}, but only versions 688 and 697 can be read; {advice}"
     )]
-    UnsupportedVersion {
-        found: i64,
-        supported: u32,
-        advice: &'static str,
-    },
+    UnsupportedVersion { found: i64, advice: &'static str },
 
     /// A table that the reference schema guarantees is missing.
     #[error("table {0} is missing from the database")]

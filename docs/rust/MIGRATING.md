@@ -1,13 +1,16 @@
 # Moving a hydrus install to hydrus-rs
 
-hydrus-rs reads a hydrus **v688** install once and builds its own store from
-it. Your old install is never modified (unless you ask for `--files move`),
+hydrus-rs reads a hydrus **v688** or **v697** install once and builds its
+own store from it. Your old install is never modified (unless you ask for `--files move`),
 so you can import, try it out, delete the new store and import again as often
 as you like.
 
 ## Steps
 
-1. Update the old client to v688 and close it cleanly.
+1. Update the old client to v697 (or, if you are still on it, stay on v688)
+   and close it cleanly. Any other version is refused: run hydrus v697 on it
+   once first. hydrus-rs behaves as hydrus v688 does whichever you import
+   from; see "From a v697 install" below for what that means.
 2. Build hydrus-rs. Install Rust with [rustup](https://rustup.rs) (the
    repository pins the version, which rustup fetches on the first build),
    and a C toolchain: on Windows, Visual Studio's Build Tools with "Desktop
@@ -182,6 +185,18 @@ Custom assets in the install's `db/static` folder (your own rating star
 shapes, for instance) are copied into the new store's `static` folder.
 
 Autocomplete counts and other caches are rebuilt rather than copied.
+
+## From a v697 install
+
+A v697 install imports as the v688 install it was would: everything above
+carries over, and hydrus-rs behaves as hydrus v688 does. Settings v697 added
+(its new options, the extra hash and file-metadata choices for external
+programs) are not read. Two things v697 itself already changed in your
+database come across as v697 left them: cookies lost their "secure only"
+flag and their other attributes in v697's update (so a cookie once sent
+only over https is now sent over http too), and expired cookies were
+dropped. Registered external programs are not migrated from either version
+(see `DIFFERENCES.md`).
 
 ## Media files: `--files`
 

@@ -235,6 +235,17 @@ in-scope leaves done on 2026-10-14):
   the pointer's place during an external drag (winit 0.30 gives none) or
   thumbnail drags, which hydrus-rs does not have yet. To come back to.
 
+## Decided (2026-12-11)
+
+- **v697 databases are importable; everything else stays v688.** The owner
+  asked only that `hydrus import-legacy` read a v697 database, for users who
+  have updated past v688. The reference in `hydrus/` stays v688, hydrus-rs
+  goes on emulating v688 (`REFERENCE_VERSION` stays 688), and v689-v697's
+  GUI and behaviour are not ported. The importer accepts exactly 688 and 697
+  (`hydrus_legacy::db::SUPPORTED_VERSIONS`), reads v697's changed objects at
+  any version from v688's to v697's, and drops what v688 has no use for
+  rather than fail the import; `DIFFERENCES.md` lists what is dropped.
+
 ## Roadmap that follows
 
 1. **Client API parity**, with Hydrus Companion's request patterns checked

@@ -1,9 +1,13 @@
-//! Serialisable type ids, their names and v688's current versions.
+//! Serialisable type ids, their names and v688's current versions, and the
+//! newer versions v697 writes for the few types it changed.
 //!
 //! The table is transcribed from `hydrus/core/HydrusSerialisable.py` (the
 //! `SERIALISABLE_TYPE_*` constants) and each registered class's
 //! `SERIALISABLE_VERSION`, and is checked against the reference in the
-//! fixture tests.
+//! fixture tests: the v688 table against `basic.expected.json`, the v697
+//! versions against `v697.expected.json` (v697 defines the same type ids;
+//! it renamed two, 37 `hydrus_repository_metadata` and 156
+//! `executable_callable_socket`, and the names here stay v688's).
 
 use std::fmt;
 
@@ -68,7 +72,18 @@ impl SerialisableType {
         self.entry().and_then(|(_, _, version)| *version)
     }
 
-    /// Every type id v688 defines.
+    /// The newest version the importer reads for this type: the version
+    /// v697 writes ([`V697_VERSIONS`]) where it is newer than v688's, else
+    /// v688's. Objects newer than this are refused.
+    pub fn readable_version(self) -> Option<u32> {
+        V697_VERSIONS
+            .iter()
+            .find(|(code, _)| *code == self.0)
+            .map(|(_, version)| *version)
+            .or_else(|| self.current_version())
+    }
+
+    /// Every type id v688 defines (v697 defines the same ones).
     pub fn all() -> impl Iterator<Item = SerialisableType> {
         TABLE.iter().map(|(code, _, _)| SerialisableType(*code))
     }
@@ -92,7 +107,15 @@ impl fmt::Display for SerialisableType {
     }
 }
 
-/// `(type id, name, current version)`, sorted by id.
+/// `(type id, v697 version)` for the types whose version v697 raised: the
+/// network session container (v691's cookie tuples, v695's last-touched
+/// time), the URL class fixed-name parameter (v2 -> v3 replaces a wrongly
+/// typed default-value processor), the executable callable (now "callable
+/// socket", with a response page parser) and the local process call (v2
+/// dropped "hide terminal", v3 dropped "text" and added response sources).
+pub const V697_VERSIONS: [(u16, u32); 4] = [(96, 4), (127, 3), (156, 2), (157, 3)];
+
+/// `(type id, name, v688's current version)`, sorted by id.
 const TABLE: &[(u16, &str, Option<u32>)] = &[
     (0, "base", None),
     (1, "base_named", None),

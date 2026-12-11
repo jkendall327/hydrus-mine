@@ -33,8 +33,9 @@ pub use decode::{auto_resolution_comparator, auto_resolution_rule};
 pub use decode::decode_input;
 pub use decode::stored_duplicates_page;
 
-/// Reference schema version this importer understands.
-pub const SUPPORTED_REFERENCE_VERSION: u32 = 688;
+/// Reference database versions this importer reads (v688, and v697 as the
+/// v697 client updates or writes it); see [`hydrus_legacy::db::SUPPORTED_VERSIONS`].
+pub const SUPPORTED_REFERENCE_VERSIONS: [u32; 2] = hydrus_legacy::db::SUPPORTED_VERSIONS;
 
 /// What the caller decoded from the source's serialised objects.
 #[derive(Debug, Default, Clone)]
@@ -358,11 +359,19 @@ fn import_into(source_dir: &Path, scratch: &Path, input: &ImportInput) -> Result
     }
 
     let version: u32 = conn.query_row("SELECT version FROM src.version", [], |r| r.get(0))?;
-    if version != SUPPORTED_REFERENCE_VERSION {
-        return Err(StoreError::Invalid(format!(
-            "this database is from hydrus v{version}; update it to v{SUPPORTED_REFERENCE_VERSION} with the Python \
-             client first, then import"
-        )));
+    if !SUPPORTED_REFERENCE_VERSIONS.contains(&version) {
+        let newest = hydrus_legacy::db::NEWEST_SUPPORTED_VERSION;
+        return Err(StoreError::Invalid(if version > newest {
+            format!(
+                "this database is from hydrus v{version}, newer than v{newest}, the newest this \
+                 importer reads; import from a v{newest} (or v688) backup instead"
+            )
+        } else {
+            format!(
+                "this database is from hydrus v{version}; update it to v{newest} with the Python \
+                 client first, then import"
+            )
+        }));
     }
 
     let fingerprint = SourceFingerprint::take(source_dir)?;

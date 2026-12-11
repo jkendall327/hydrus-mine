@@ -1,12 +1,12 @@
 # hydrus-legacy
 
-Read-only, typed access to a reference (hydrus **v688**) client database
-directory. It is the source side of the one-time importer (ADR-1): it never
+Read-only, typed access to a reference (hydrus **v688**, or **v697**) client
+database directory. It is the source side of the one-time importer (ADR-1): it never
 writes, knows nothing about the native store, and turns the reference's
 tables and serialised objects into typed Rust values.
 
 ```rust
-let db = LegacyDb::open("/path/to/hydrus/db")?;   // v688 only
+let db = LegacyDb::open("/path/to/hydrus/db")?;   // v688 or v697
 let _snapshot = db.snapshot()?;                    // one consistent view
 for service in db.services()? { /* id, key, type, name, typed config */ }
 for row in db.mappings(my_tags, ContentStatus::Current)? { let m = row?; /* tag_id, hash_id */ }
@@ -21,8 +21,10 @@ let path = layout.file_path(&sha256, mime);
   `main`, `external_caches`, `external_mappings`, `external_master`, like the
   reference does; the connection also sets `PRAGMA query_only`. A test
   checks every kind of write is refused and the files' bytes never change.
-* Only version 688 opens. Older databases get "update it first by running
-  hydrus client v688 on it once"; newer ones are refused too.
+* Only versions 688 and 697 open. Any other older one gets "update it first
+  by running hydrus client v697 on it once"; a newer one is told to import
+  from a v697 (or v688) backup instead. hydrus-rs ports v688; v697 is read
+  so that users already on it can import (see "v697 databases" below).
 * **Running alongside the reference client works.** The reference uses WAL,
   where readers and the writer do not block each other; a test holds a write
   transaction open on the fixture while reading it. `LegacyDb::snapshot()`
@@ -116,7 +118,30 @@ tested against what the reference's own upgrade code produces
 their stored version; `SerialisableObject::upgraded` applies the container
 upgrades (dictionary v1, list v1/v2). The client options are the exception:
 the v686→v687 database update re-saved everyone's options, so a v688
-database always has version 8 and nothing else is accepted.
+database always has version 8 and nothing else is accepted (v697 still
+writes version 8, only with more keys).
+
+**v697 databases.** A v688 database the v697 client has run on differs in
+one table (`last_shutdown_work_time`, dropped, and never read) and in four
+object types, which may be at any version from v688's to v697's:
+
+| type | v688 | v697 | what changed |
+|---|---|---|---|
+| 96 network session | 2 | 4 | cookies as `(name, value, domain, path, expires)` tuples, not a pickled jar (v697's update drops each cookie's secure flag and other attributes, and expired cookies); a last-touched time (not read) |
+| 127 URL class parameter | 2 | 3 | a v2 default-value processor that is a string converter (left by v688's own v1→v2 upgrade) becomes an empty processor |
+| 156 callable socket | 1 | 2 | a page parser for the call's output |
+| 157 local process call | 1 | 3 | "hide terminal" and "text mode" become always on; response-parsing settings |
+
+This crate decodes the sessions and URL class parameters; it decodes no
+external calls (156, 157), which the importer keeps only in its verbatim
+copy of the executable manager, as it does for v688 (the decoder in
+`hydrus-downloader-exchange`'s `external_calls` reads both).
+`SerialisableType::readable_version` gives the newest version read for each
+type. v697 also adds client options keys (ignored as unknown keys are), and
+its caches database gains SQLite statistics (`sqlite_stat1`, not read).
+`oracle/make_v697_fixtures.py` makes the fixtures (`v688_extended`,
+`v697_upgraded`, `v697_resaved`) and `v697.expected.json`, and
+`tests/v697.rs` checks each reader against them.
 
 ## What is skipped, and why
 

@@ -1,5 +1,5 @@
 //! How a reference database is opened: never written, usable while the
-//! reference client is running, and only at version 688.
+//! reference client is running, and only at versions 688 and 697.
 
 mod common;
 
@@ -174,7 +174,16 @@ fn set_version(dir: &Path, version: i64) {
 
 #[test]
 fn rejects_other_versions_with_advice() {
-    for (version, advice) in [(687, "update it first"), (689, "newer hydrus client")] {
+    // below 688, between 688 and 697 (the v689-v696 databases the v697
+    // client finishes updating), and above 697
+    for (version, advice) in [
+        (687, "update it first by running hydrus client v697"),
+        (689, "update it first by running hydrus client v697"),
+        (692, "update it first by running hydrus client v697"),
+        (696, "update it first by running hydrus client v697"),
+        (698, "newer hydrus client than v697"),
+        (720, "newer hydrus client than v697"),
+    ] {
         let dir = hydrus_testkit::legacy_fixture("basic");
         set_version(dir.path(), version);
         let error = LegacyDb::open(dir.path()).unwrap_err();
@@ -184,8 +193,22 @@ fn rejects_other_versions_with_advice() {
         );
         let message = error.to_string();
         assert!(message.contains(&version.to_string()), "{message}");
-        assert!(message.contains("688"), "{message}");
+        assert!(message.contains("688 and 697"), "{message}");
         assert!(message.contains(advice), "{message}");
+    }
+}
+
+#[test]
+fn opens_both_supported_versions() {
+    for (fixture, version) in [
+        ("basic", 688),
+        ("v688_extended", 688),
+        ("v697_upgraded", 697),
+        ("v697_resaved", 697),
+    ] {
+        let dir = hydrus_testkit::legacy_fixture(fixture);
+        let db = LegacyDb::open(dir.path()).unwrap();
+        assert_eq!(db.version(), version, "{fixture}");
     }
 }
 

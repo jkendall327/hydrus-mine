@@ -1,12 +1,20 @@
 //! Network sessions (`ClientNetworkingSessions.NetworkSessionManagerSessionContainer`,
 //! type 96): the cookies the client holds for a network context.
 //!
-//! A session's cookies are stored as a pickled `requests` cookie jar (from
-//! version 2; version 1 pickled the whole `requests.Session`), read here with
-//! [`crate::pickle`].
+//! Versions 1 and 2 (v688) store a session's cookies as a pickled
+//! `requests` cookie jar (version 1 pickled the whole `requests.Session`),
+//! read here with [`crate::pickle`]. v697's database update rewrote every
+//! container as version 3, the cookies a list of `( name, value, domain,
+//! path, expires )` tuples, then re-saved them as version 4, which adds the
+//! time the session was last touched. A tuple keeps nothing else, so v697
+//! makes every such cookie as `CreateCookie` does: not secure, no other
+//! attributes. The last-touched time is v697's alone (it clears session
+//! cookies once a session goes unused for a while); v688 behaviour has no
+//! use for it, so it is not read.
 
 use super::util::{DecodeResult, int, malformed, opt_string, tuple};
 use crate::pickle::{self, Pickled};
+use crate::pyjson::PyJson;
 use crate::serialisable::{SerialisableError, SerialisableObject, SerialisableType};
 
 const KIND: SerialisableType = SerialisableType(96);
@@ -47,41 +55,100 @@ impl NetworkSession {
     pub fn from_object(object: &SerialisableObject) -> DecodeResult<Self> {
         object.expect_kind(KIND)?;
         object.check_not_future()?;
-        if !matches!(object.version, 1 | 2) {
+        if !matches!(object.version, 1..=4) {
             return Err(SerialisableError::UnsupportedVersion {
                 kind: KIND,
                 version: object.version,
-                detail: "session containers are version 1 or 2",
+                detail: "session containers are versions 1 to 4",
             });
         }
         let info = object.info();
-        let [context, pickled] = tuple::<2>(KIND, &info, "session container")?;
+        let (context, cookies) = match (object.version, info.as_list()) {
+            (1..=3, Some([context, cookies])) => (context, cookies),
+            (4, Some([context, cookies, _last_touched])) => (context, cookies),
+            _ => return Err(bad("a session container has the wrong number of fields")),
+        };
         let context = SerialisableObject::from_tuple(context)
             .map_err(|e| bad(format!("network context: {e}")))?;
         context.expect_kind(NETWORK_CONTEXT)?;
         let context_info = context.info();
         let [context_type, context_data] = tuple::<2>(NETWORK_CONTEXT, &context_info, "context")?;
-        let hex_text = pickled
-            .as_str()
-            .ok_or_else(|| bad("pickled cookies are not a string"))?;
-        let bytes = hex::decode(hex_text).map_err(|_| bad("pickled cookies are not hex"))?;
-        let value = pickle::read(&bytes).map_err(|e| bad(e.to_string()))?;
-        // version 1 pickled the whole session; its jar is its `cookies`
-        let jar = if object.version == 1 {
-            value
-                .state()
-                .and_then(|s| s.get("cookies"))
-                .cloned()
-                .ok_or_else(|| bad("a pickled session without cookies"))?
+        let cookies = if object.version >= 3 {
+            tuple_cookies(cookies)?
         } else {
-            value
+            pickled_cookies(object.version, cookies)?
         };
         Ok(NetworkSession {
             context_type: int(NETWORK_CONTEXT, context_type, "context type")?,
             context_data: opt_string(NETWORK_CONTEXT, context_data, "context data")?,
-            cookies: jar_cookies(&jar)?,
+            cookies,
         })
     }
+}
+
+/// A version 1 or 2 container's pickled cookies.
+fn pickled_cookies(version: u32, pickled: &PyJson) -> DecodeResult<Vec<StoredCookie>> {
+    let hex_text = pickled
+        .as_str()
+        .ok_or_else(|| bad("pickled cookies are not a string"))?;
+    let bytes = hex::decode(hex_text).map_err(|_| bad("pickled cookies are not hex"))?;
+    let value = pickle::read(&bytes).map_err(|e| bad(e.to_string()))?;
+    // version 1 pickled the whole session; its jar is its `cookies`
+    let jar = if version == 1 {
+        value
+            .state()
+            .and_then(|s| s.get("cookies"))
+            .cloned()
+            .ok_or_else(|| bad("a pickled session without cookies"))?
+    } else {
+        value
+    };
+    jar_cookies(&jar)
+}
+
+/// A version 3 or 4 container's cookie tuples, in stored order (the order
+/// v697's jar iterates them, as v688's pickled jar is read).
+fn tuple_cookies(cookies: &PyJson) -> DecodeResult<Vec<StoredCookie>> {
+    let cookies = cookies
+        .as_list()
+        .ok_or_else(|| bad("the cookie tuples are not a list"))?;
+    cookies
+        .iter()
+        .map(|cookie| {
+            let Some([name, value, domain, path, expires]) = cookie.as_list() else {
+                return Err(bad("a cookie tuple does not have five fields"));
+            };
+            let text = |value: &PyJson, what: &str| {
+                value
+                    .as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| bad(format!("a cookie's {what} is not a string")))
+            };
+            Ok(StoredCookie {
+                name: text(name, "name")?,
+                value: if value.is_null() {
+                    None
+                } else {
+                    Some(text(value, "value")?)
+                },
+                domain: text(domain, "domain")?,
+                path: text(path, "path")?,
+                expires: if expires.is_null() {
+                    None
+                } else if let Some(seconds) = expires.as_i64() {
+                    Some(seconds)
+                } else {
+                    let seconds = expires
+                        .as_f64()
+                        .ok_or_else(|| bad("a cookie's expiry is not a number"))?;
+                    Some(seconds as i64)
+                },
+                // (v697's `CreateCookie`)
+                secure: false,
+                rest: Vec::new(),
+            })
+        })
+        .collect()
 }
 
 /// The cookies of a pickled cookie jar, in the order Python iterates them.
