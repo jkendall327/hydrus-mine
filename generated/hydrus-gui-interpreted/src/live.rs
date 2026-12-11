@@ -22,10 +22,42 @@ include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
 thread_local! {
     /// The files compiled so far (definitions are not `Send`).
-    static COMPILED: RefCell<HashMap<PathBuf, CompilationResult>> = RefCell::new(HashMap::new());
+    static COMPILED: Compiled = Compiled(RefCell::new(HashMap::new()));
     /// Every window this thread made, to say which outlive it.
     static MADE: Made = const { Made(RefCell::new(Vec::new())) };
 }
+
+/// The files a thread compiled. When the thread ends they are dropped and the
+/// allocator is asked to give the freed memory back: a compiled file is tens
+/// to hundreds of megabytes, and glibc keeps what a thread frees in that
+/// thread's arena (up to eight arenas a core), so a test binary, with a thread
+/// a test, otherwise ends up holding gigabytes it is not using.
+struct Compiled(RefCell<HashMap<PathBuf, CompilationResult>>);
+
+impl Drop for Compiled {
+    fn drop(&mut self) {
+        let compiled = self.0.get_mut();
+        if !compiled.is_empty() {
+            compiled.clear();
+            release_freed_memory();
+        }
+    }
+}
+
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn release_freed_memory() {
+    unsafe extern "C" {
+        fn malloc_trim(pad: usize) -> i32;
+    }
+    // SAFETY: glibc's `malloc_trim` takes no pointers and locks each arena it
+    // walks; it may be called from any thread at any time.
+    unsafe {
+        malloc_trim(0);
+    }
+}
+
+#[cfg(not(all(target_os = "linux", target_env = "gnu")))]
+fn release_freed_memory() {}
 
 /// The windows a thread made. With `HYDRUS_UI_LEAKS` set, the ones still
 /// alive as the thread ends are named on stderr: nothing holds a window then
@@ -59,7 +91,7 @@ impl Drop for Made {
 }
 
 fn compiled(compiler: &Compiler, file: &PathBuf) -> Result<CompilationResult, PlatformError> {
-    if let Some(result) = COMPILED.with(|compiled| compiled.borrow().get(file).cloned()) {
+    if let Some(result) = COMPILED.with(|compiled| compiled.0.borrow().get(file).cloned()) {
         return Ok(result);
     }
     let started = std::time::Instant::now();
@@ -82,7 +114,7 @@ fn compiled(compiler: &Compiler, file: &PathBuf) -> Result<CompilationResult, Pl
             started.elapsed(),
         );
     }
-    COMPILED.with(|compiled| compiled.borrow_mut().insert(file.clone(), result.clone()));
+    COMPILED.with(|compiled| compiled.0.borrow_mut().insert(file.clone(), result.clone()));
     Ok(result)
 }
 

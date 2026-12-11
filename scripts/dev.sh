@@ -31,10 +31,10 @@
 # the generated types' names and methods, so there are no UI crates to build
 # (seconds, not minutes, after a .slint edit) and the same Rust code and tests
 # run on it. It is for this local loop: CI and releases use the compiled UI.
-# Its windows keep their file's compiled definition for as long as they live,
-# and a test's leftover windows outlive it, so the whole GUI suite is run one
-# process per test module there rather than in one process that runs out of
-# memory (HYDRUS_UI_LEAKS=1 names the windows that outlive their test).
+# The whole GUI suite is run one process per test module there, which is
+# faster than one process (and was once needed for memory; see
+# docs/rust/notes/interpreted-ui.md). HYDRUS_UI_LEAKS=1 names the windows
+# that outlive their test.
 #
 # Environment: DEV_JOBS (default 4) is the Cargo job count. DEV_LANE names a
 # GUI test lane (crates/hydrus-gui/tests/lane_<name>.rs) for `gui` and `lint`
