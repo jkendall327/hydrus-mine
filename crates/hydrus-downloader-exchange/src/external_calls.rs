@@ -1,5 +1,16 @@
 //! Reference external-call clipboard objects. Packages decode completely before
 //! the owner may append calls and generate fresh native identities.
+//!
+//! Clipboard and PNG packages are read as v688 reads them: version 1 calls
+//! only. A database's executable manager ([`decode_manager`]) may also come
+//! from a v697 database, which holds each callable ("callable socket") at
+//! version 1 or 2 and its local process call at version 1, 2 or 3 (v697
+//! upgrades nested objects only when it next saves them). Those are read as
+//! v697's own upgrades read them and brought to v688's form: a version 2
+//! socket's response parser, and a version 3 call's parsable and importable
+//! response settings, have no use in v688 behaviour and are dropped; the
+//! "hide terminal" flag (gone in version 2) and the "text" flag (gone in
+//! version 3) take v688's defaults for a new call, on.
 use crate::{Error, MAX_BYTES, MAX_OBJECTS, Result, encode};
 use hydrus_core::external_calls::{
     ActualCall, Callable, Manager, Parameter, Pipeline, Process, Rule,
@@ -11,15 +22,39 @@ fn invalid(message: &str) -> Error {
     Error::Invalid(message.into())
 }
 fn tuple(value: &Value, code: i64, len: usize) -> Result<&[Value]> {
+    versioned_tuple(value, code, &[(1, len)]).map(|(_, fields)| fields)
+}
+/// A tuple of one of `versions` (`(version, number of fields)`), with its version.
+fn versioned_tuple<'a>(
+    value: &'a Value,
+    code: i64,
+    versions: &[(i64, usize)],
+) -> Result<(i64, &'a [Value])> {
     let array = value
         .as_array()
-        .filter(|a| a.len() == 3 && a[0] == code && a[1] == 1)
+        .filter(|a| a.len() == 3 && a[0] == code)
+        .ok_or_else(|| invalid("Expected a supported external-call object/version."))?;
+    let version = array[1]
+        .as_i64()
+        .ok_or_else(|| invalid("Expected a supported external-call object/version."))?;
+    let len = versions
+        .iter()
+        .find(|(v, _)| *v == version)
+        .map(|(_, len)| *len)
         .ok_or_else(|| invalid("Expected a supported external-call object/version."))?;
     array[2]
         .as_array()
         .filter(|a| a.len() == len)
-        .map(Vec::as_slice)
+        .map(|a| (version, a.as_slice()))
         .ok_or_else(|| invalid("Invalid external-call fields."))
+}
+/// Where a call comes from, which decides the versions read.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Source {
+    /// A clipboard or PNG package: version 1, as v688 reads them.
+    Package,
+    /// A v688 or v697 database's executable manager.
+    Database,
 }
 fn number(value: &Value) -> Result<i64> {
     value
@@ -58,14 +93,20 @@ fn list(value: &Value) -> Result<Vec<&Value>> {
         })
         .collect()
 }
-fn decode_call(value: &Value) -> Result<Callable> {
+fn decode_call(value: &Value, source: Source) -> Result<Callable> {
+    // (a v697 socket, version 2, adds a response page parser: dropped)
+    let socket_fields = |version: &Value| match (source, version.as_i64()) {
+        (_, Some(1)) => Some(3),
+        (Source::Database, Some(2)) => Some(4),
+        _ => None,
+    };
     let array = value
         .as_array()
-        .filter(|a| a.len() == 4 && a[0] == 156 && a[2] == 1)
+        .filter(|a| a.len() == 4 && a[0] == 156 && socket_fields(&a[2]).is_some())
         .ok_or_else(|| invalid("Expected an Executable Manager Callable (version 1)."))?;
     let info = array[3]
         .as_array()
-        .filter(|a| a.len() == 3)
+        .filter(|a| Some(a.len()) == socket_fields(&array[2]))
         .ok_or_else(|| invalid("Invalid callable fields."))?;
     let key: [u8; 32] = hex::decode(text(&info[0])?)
         .map_err(|_| invalid("Invalid callable key."))?
@@ -79,7 +120,18 @@ fn decode_call(value: &Value) -> Result<Callable> {
     let actual = &info[2];
     let call = match number(&actual[0])? {
         157 => {
-            let a = tuple(actual, 157, 7)?;
+            let versions: &[(i64, usize)] = match source {
+                Source::Package => &[(1, 7)],
+                Source::Database => &[(1, 7), (2, 6), (3, 10)],
+            };
+            let (version, a) = versioned_tuple(actual, 157, versions)?;
+            // v1: ..., long lived, hide terminal, text; v2: ..., long lived,
+            // text; v3: ..., long lived, then the response settings
+            let (hide_terminal, text_mode) = match version {
+                1 => (boolean(&a[5])?, boolean(&a[6])?),
+                2 => (true, boolean(&a[5])?),
+                _ => (true, true),
+            };
             let args = a[1]
                 .as_array()
                 .ok_or_else(|| invalid("Invalid process parameter templates."))?
@@ -111,8 +163,8 @@ fn decode_call(value: &Value) -> Result<Callable> {
                     .filter(|n| *n > 0)
                     .ok_or_else(|| invalid("The process timeout must be positive."))?,
                 long_lived: boolean(&a[4])?,
-                hide_terminal: boolean(&a[5])?,
-                text: boolean(&a[6])?,
+                hide_terminal,
+                text: text_mode,
             })
         }
         160 => {
@@ -145,10 +197,10 @@ pub fn decode_text(raw: &str) -> Result<Vec<Callable>> {
     let calls = if value[0] == 26 {
         list(&value)?
             .into_iter()
-            .map(decode_call)
+            .map(|call| decode_call(call, Source::Package))
             .collect::<Result<Vec<_>>>()?
     } else {
-        vec![decode_call(&value)?]
+        vec![decode_call(&value, Source::Package)?]
     };
     if calls.is_empty() {
         return Err(invalid("The package contains no external calls."));
@@ -235,7 +287,8 @@ pub fn encode_text(calls: &[Callable]) -> Result<String> {
     }
     Ok(text)
 }
-/// Decode the manager saved by the reference database without changing keys.
+/// Decode the manager saved by a reference database (v688 or v697; see the
+/// module docs) without changing keys.
 pub fn decode_manager(raw: &str) -> Result<Manager> {
     if raw.len() > MAX_BYTES {
         return Err(Error::Limit);
@@ -248,7 +301,7 @@ pub fn decode_manager(raw: &str) -> Result<Manager> {
     Ok(Manager {
         calls: list(&array[2])?
             .into_iter()
-            .map(decode_call)
+            .map(|call| decode_call(call, Source::Database))
             .collect::<Result<_>>()?,
     })
 }
