@@ -8,11 +8,10 @@
 #                                   `export_files::` (~20 s after a Rust edit)
 #   scripts/dev.sh model [FILTER]   hydrus-gui-model tests matching FILTER
 #   scripts/dev.sh test CRATE...    every test of the named crates
-#   scripts/dev.sh lint [CRATE...]  rustfmt (applied) and strict Clippy on the named
-#                                   crates (default: crates changed vs origin/master)
-#   scripts/dev.sh pre-push         lint the changed crates, slint check, test the
-#                                   changed crates; the GUI crate's whole suite
-#                                   if it (or anything it uses) changed
+#   scripts/dev.sh quick            diff, config, formatting and lightweight checks
+#   scripts/dev.sh pre-push         quick + changed-crate Clippy and focused tests
+#   scripts/dev.sh full             all workspace checks and tests, including GUI
+#   scripts/dev.sh lint [CRATE...]  check formatting and strict Clippy (changed by default)
 #   scripts/dev.sh run STORE        build and run the desktop client (and the
 #                                   hydrus program it starts) on a store directory
 #
@@ -25,7 +24,9 @@
 # solo builds resolve the same features as the full graph, so the artifacts are
 # reused.
 #
-# DEV_UI=interpreted builds hydrus-gui on the interpreted UI instead
+# Local commands default to DEV_UI=interpreted. DEV_UI=compiled opts into the
+# release build. The explicit "ui" command always builds the compiled crates.
+# The interpreted UI uses Slint at run time
 # (generated/hydrus-gui-interpreted, hydrus-gui's `interpreted-ui` feature):
 # the .slint files read by Slint's interpreter at run time behind wrappers with
 # the generated types' names and methods, so there are no UI crates to build
@@ -44,6 +45,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 jobs=${DEV_JOBS:-4}
+export DEV_UI=${DEV_UI:-interpreted}
+case "${1:-}" in
+  test|gui|model|pre-push|full)
+    # The timestamp fixtures use UTC and daemon tests assert info-level logs.
+    # Scope these defaults to the test process tree. Leave "run" untouched.
+    export TZ=UTC
+    unset RUST_LOG
+    ;;
+esac
 
 # Incremental state under target/debug/incremental grows by gigabytes a day
 # and a full disk makes unrelated tests fail strangely (SQLite cannot open
@@ -58,10 +68,10 @@ gui_test=${gui_test:-gui}
 cargo_() { cargo "$1" --locked -j "$jobs" "${@:2}"; }
 
 # Which UI hydrus-gui is built on, and Cargo's flags for it.
-case "${DEV_UI:-compiled}" in
+case "$DEV_UI" in
   compiled) ui_flags=() ;;
   interpreted) ui_flags=(--no-default-features --features interpreted-ui) ;;
-  *) echo "dev.sh: DEV_UI is 'compiled' (the default) or 'interpreted'" >&2; exit 2 ;;
+  *) echo "dev.sh: DEV_UI is 'compiled' or 'interpreted' (the default)" >&2; exit 2 ;;
 esac
 interpreted() { [ ${#ui_flags[@]} -gt 0 ]; }
 
@@ -98,110 +108,38 @@ build_ui() {
 # The GUI test binary's tests, one process per test module, $jobs at a time:
 # the whole suite on the interpreted UI (see the top of this file).
 gui_by_module() {
-  local bin logs failed=0 passed=0 module log
-  cargo_ test -p hydrus-gui "${ui_flags[@]}" --test "$gui_test" --no-run
+  local bin logs
   bin=$(cargo_ test -p hydrus-gui "${ui_flags[@]}" --test "$gui_test" --no-run \
-    --message-format=json 2>/dev/null | sed -n 's/.*"executable":"\([^"]*\)".*/\1/p' | tail -1)
+    --message-format=json-render-diagnostics | python3 -c '
+import json, sys
+for item in map(json.loads, sys.stdin):
+    if item.get("executable") and item["target"]["name"] == sys.argv[1] and "test" in item["target"]["kind"]:
+        print(item["executable"])
+' "$gui_test")
   [ -x "$bin" ] || { echo "dev.sh: cannot find the GUI test binary" >&2; exit 1; }
   logs=target/gui-by-module
   rm -rf "$logs" && mkdir -p "$logs"
   logs=$(cd "$logs" && pwd)
   (cd crates/hydrus-gui && "$bin" --list --format terse) | sed -n 's/: test$//p' > "$logs/tests"
-  # (run where Cargo runs a package's tests: in the package's directory)
+  [ -s "$logs/tests" ] || { echo "dev.sh: no GUI tests discovered" >&2; exit 1; }
+  # Exit 255 tells xargs to stop scheduling modules on the first failure.
   sed 's/::.*//' "$logs/tests" | sort -u |
     (cd crates/hydrus-gui && CARGO_MANIFEST_DIR=$PWD BIN=$bin LOGS=$logs \
       xargs -P "$jobs" -I{} bash -c '
-        mapfile -t tests < <(grep "^$1::" "$LOGS/tests")
-        "$BIN" --exact "${tests[@]}" > "$LOGS/$1.log" 2>&1 || echo "$1" >> "$LOGS/failed"
-      ' _ {}) || true
-  for log in "$logs"/*.log; do
-    passed=$((passed + $(sed -n 's/^test result: .* \([0-9]*\) passed.*/\1/p' "$log" | tail -1)))
-  done
-  if [ -s "$logs/failed" ]; then
-    while read -r module; do
-      failed=$((failed + $(grep -c '^test .* FAILED$' "$logs/$module.log" || true)))
-      echo "---- $module ($logs/$module.log)"
-      # (a module that was killed has no summary: show how its log ends)
-      sed -n '/^failures:$/,$p' "$logs/$module.log" | grep . || tail -5 "$logs/$module.log"
-    done < "$logs/failed"
-    echo "gui tests by module: $passed passed; $failed failed ($(wc -l < "$logs/failed") modules; logs in $logs)"
-    exit 1
-  fi
-  echo "gui tests by module: $passed passed; 0 failed (logs in $logs)"
-}
-
-# Every test of hydrus-gui.
-test_gui_crate() {
-  local file name
-  if ! interpreted; then
-    cargo_ test -p hydrus-gui
-    return
-  fi
-  cargo_ test -p hydrus-gui "${ui_flags[@]}" --lib --bins
-  for file in crates/hydrus-gui/tests/*.rs; do
-    name=$(basename "$file" .rs)
-    case "$name" in
-      lane_*) ;;
-      gui) gui_by_module ;;
-      *) cargo_ test -p hydrus-gui "${ui_flags[@]}" --test "$name" ;;
-    esac
-  done
-}
-
-base_commit() {
-  # (a fresh clone of a branch may not have origin/master; without it every
-  # crate would look unchanged and pre-push would check nothing)
-  if ! git rev-parse -q --verify origin/master >/dev/null; then
-    git fetch -q origin master:refs/remotes/origin/master >&2 ||
-      { echo "dev.sh: cannot find or fetch origin/master; name the crates" >&2; exit 2; }
-  fi
-  git merge-base HEAD origin/master
-}
-
-changed_crates() {
-  local base
-  base=$(base_commit)
-  { git diff --name-only "$base"; git ls-files --others --exclude-standard; git diff --name-only; } |
-    sed -n 's|^crates/\([^/]*\)/.*|\1|p' | sort -u | grep -v '^hydrus-gui-ui$' || true
-}
-
-# Crates whose change can break hydrus-gui (everything it depends on).
-gui_inputs='hydrus-core hydrus-store hydrus-parse hydrus-net hydrus-download hydrus-downloader-exchange hydrus-search hydrus-duplicates hydrus-media hydrus-import hydrus-gui-model hydrus-gui hydrus-workspace-hack'
-
-lint() {
-  local crates=("$@")
-  if [ ${#crates[@]} -eq 0 ]; then
-    mapfile -t crates < <(changed_crates)
-  fi
-  # (in a lane, the checkout is shared: format only what the integrator
-  # commits, never other agents' files; elsewhere, format everything)
-  if [ -z "${DEV_LANE:-}" ]; then cargo fmt --all; fi
-  if [ ${#crates[@]} -eq 0 ]; then
-    echo "lint: no changed crates"
-    return
-  fi
-  local args=() gui=0
-  for c in "${crates[@]}"; do
-    if [ "$c" = hydrus-gui ] && { [ -n "${DEV_LANE:-}" ] || interpreted; }; then
-      gui=1
-    else
-      args+=(-p "$c")
-    fi
-  done
-  if [ ${#args[@]} -gt 0 ]; then cargo_ clippy "${args[@]}" --all-targets -- -D warnings; fi
-  # (in a lane, lint hydrus-gui's library and only that lane's tests, so other
-  # agents' unfinished lanes cannot fail this; hydrus-gui on its own too when
-  # it is built on the interpreted UI, as that is its feature alone)
-  if [ $gui = 1 ] && [ -n "${DEV_LANE:-}" ]; then
-    cargo_ clippy -p hydrus-gui "${ui_flags[@]}" --lib --bins --test "$gui_test" -- -D warnings
-  elif [ $gui = 1 ]; then
-    cargo_ clippy -p hydrus-gui "${ui_flags[@]}" --all-targets -- -D warnings
-  fi
+        mapfile -t tests < <(grep -E "^$1(::|$)" "$LOGS/tests")
+        (( ${#tests[@]} )) || exit 255
+        if ! "$BIN" --exact "${tests[@]}" > "$LOGS/$1.log" 2>&1; then
+          echo "Failed GUI module $1 ($LOGS/$1.log)" >&2
+          tail -50 "$LOGS/$1.log" >&2
+          exit 255
+        fi
+      ' _ {})
+  awk '/^test result: ok/ {passed += $4} END {print "GUI tests passed:", passed}' "$logs"/*.log
 }
 
 case "${1:-}" in
   slint) slint_check ;;
-  ui) build_ui ;;
+  ui) ui_flags=(); build_ui ;;
   gui)
     shift
     build_ui
@@ -219,16 +157,8 @@ case "${1:-}" in
     shift
     cargo_ test -p hydrus-gui-model --test model -- "$@"
     ;;
-  test)
-    shift
-    for c in "$@"; do
-      if [ "$c" = hydrus-gui ]; then
-        build_ui
-        test_gui_crate
-      else
-        cargo_ test -p "$c"
-      fi
-    done
+  quick|pre-push|full|lint|test)
+    exec python3 scripts/validate.py "$@"
     ;;
   run)
     shift
@@ -237,25 +167,6 @@ case "${1:-}" in
     # subscriptions, folders and the Client API)
     cargo_ build -p hydrus-cli
     cargo_ run -p hydrus-gui "${ui_flags[@]}" -- "$@"
-    ;;
-  lint)
-    shift
-    lint "$@"
-    ;;
-  pre-push)
-    mapfile -t crates < <(changed_crates)
-    if git diff --name-only "$(base_commit)" -- crates/hydrus-gui/ui | grep -q .; then slint_check; fi
-    gui=0
-    for c in "${crates[@]}"; do
-      case " $gui_inputs " in *" $c "*) gui=1 ;; esac
-    done
-    [ $gui = 1 ] && build_ui
-    lint "${crates[@]}"
-    for c in "${crates[@]}"; do
-      [ "$c" = hydrus-gui ] && continue
-      cargo_ test -p "$c"
-    done
-    if [ $gui = 1 ]; then test_gui_crate; fi
     ;;
   *)
     sed -n '2,37p' "$0"

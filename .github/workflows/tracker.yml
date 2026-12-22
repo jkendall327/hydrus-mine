@@ -27,3 +27,5 @@ jobs:
         run: python3 scripts/track.py
       - name: shell scripts parse
         run: for f in scripts/*.sh; do bash -n "$f"; done
+      - name: local validation workflow
+        run: python3 scripts/test_validate.py

@@ -27,10 +27,9 @@ Read first:
 1. **Take an issue.** The remaining work is in GitHub issues, each listing its
    leaves (`docs/rust/tracking/README.md` has the index). Branch from
    `master`: `claude/issue-<n>-<slug>` or `codex/issue-<n>-<slug>`.
-2. **Set up** (a fresh container): `git fetch origin master`; start
-   `scripts/dev.sh ui` in the background (first build 15-25 minutes; not
-   needed while you work on the interpreted UI, see below); run
-   `scripts/setup-oracle.sh` (~3 minutes) so you can run the reference.
+2. **Set up** a fresh checkout with `git fetch origin master`. The local
+   loop uses the interpreted UI by default. For reference recordings run
+   `scripts/setup-oracle.sh` (~3 minutes).
 3. **Work in slices** (one dialog's list, one button's questions), each its
    own commit:
    1. **Read the reference.** `python3 scripts/track.py show <leaf-id>`, then
@@ -61,20 +60,24 @@ Read first:
    5. **Write it down** in the same commit: `docs/rust/GUI.md` says what works
       in the user's terms; `docs/rust/DIFFERENCES.md` says what is missing or
       different from the reference, and why.
-4. **Push in batches**, not after every commit: each push starts a ~25-minute
-   CI run and cancels the previous one on that branch.
-5. **Open one pull request** against `master` (`Closes #<n>`), filling in the
-   template: leaves tagged, recordings added, leaves left untagged and why.
-   Before opening it, run `scripts/dev.sh pre-push` to completion. If the
-   issue is bigger than one reviewable PR (roughly 5-20 leaves), stop at a
-   coherent point, open the PR for that, and say what remains.
+4. **Validate and push in batches.** Run `scripts/dev.sh quick` while
+   iterating. Run tests specific to the change and `scripts/dev.sh pre-push`
+   before opening a PR. Fix failures and rerun. Reserve `scripts/dev.sh full`
+   for broad local regression checks when useful. CI covers the full
+   workspace for code changes. Each new push cancels the previous run on that branch.
+5. **Open one pull request** against `master` (`Closes #<n>` when applicable).
+   Fill in the template and report the checks run. If an issue is bigger
+   than one reviewable PR (roughly 5-20 leaves), stop at a coherent point,
+   open the PR for that, and say what remains.
 6. **Review.** Every PR gets one independent review before merge: a reviewer
    (another agent or a person) reads the diff against the reference code and
    recordings, checks every new tag is honest, and looks at the GUI renders CI
    uploads (`gui-renders-*` artifact) for windows that changed. Fix the
    findings in the same PR. A reviewer must not change the checkout it reads
    (no `git checkout`, `stash` or `reset`; `git show` and `git diff` only).
-7. **Merge** when CI is green and the review is addressed.
+7. **Merge** only once all applicable CI checks are green and the review is
+   addressed. For code changes this includes the compiled UI and full Linux
+   workspace tests.
 
 ### Done means
 
@@ -101,37 +104,48 @@ out-of-scope decision (`priority: out-of-scope` in
 
 ## The local loop: `scripts/dev.sh`
 
-The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
+Use Bash, Git, Python 3.9+ and the pinned Rust toolchain. The validation
+commands stop on the first failing command. The summary shows elapsed time
+per stage and in total. A skipped stage either had no applicable work or
+followed a failure.
 
-| Command | What | Time |
-|---|---|---|
-| `scripts/dev.sh slint` | compile the `.slint` files only | ~10 s |
-| `scripts/dev.sh gui export_files::` | GUI tests matching a filter | ~20-60 s after a Rust edit |
-| `scripts/dev.sh model export_files` | model tests matching a filter | ~25 s after a model edit |
-| `scripts/dev.sh lint [CRATE...]` | rustfmt + strict Clippy (default: changed crates) | ~15-60 s |
-| `scripts/dev.sh pre-push` | lint, slint check, tests of changed crates | a few minutes |
-| `scripts/dev.sh ui` | the generated UI crates alone, in turn | ~1.5 min per crate that a `.slint` edit touches (~6 min for all) |
-| `DEV_UI=interpreted scripts/dev.sh gui export_files::` | the same GUI tests on the interpreted UI: no UI crates to build | ~30 s after a `.slint` edit, ~10-20 s after a Rust edit |
-| `scripts/dev.sh run STORE` | build and run the desktop client on a store directory (with `DEV_UI=interpreted`, on the interpreted UI) | |
+| Command | Coverage |
+|---|---|
+| `scripts/dev.sh quick` | Git diff, Cargo metadata, changed Rust file formatting, script syntax, tracker consistency and Slint when changed |
+| `scripts/dev.sh pre-push` | Quick checks with workspace-wide `cargo fmt --all --check`, strict Clippy, changed crates' library and binary unit tests, then focused integration tests |
+| `scripts/dev.sh full` | Workspace formatting and Clippy, script checks, Slint and all workspace tests including the complete GUI suite |
+| `scripts/dev.sh lint [CRATE...]` | Check workspace formatting and strict Clippy for the named or changed crates |
+| `scripts/dev.sh test CRATE...` | All tests in the named crates |
+| `scripts/dev.sh gui export_files::` | GUI integration tests matching a filter |
+| `scripts/dev.sh model export_files` | Model tests matching a filter |
+| `scripts/dev.sh slint` | Compile the Slint files only |
+| `scripts/dev.sh ui` | Explicitly build the compiled UI crates in sequence, including in CI |
+| `scripts/dev.sh run STORE` | Build and run the desktop client with its daemon |
 
-- **Run `scripts/dev.sh slint` after every `.slint` edit**; it reports Slint
-  errors in seconds.
-- **The interpreted UI, for the loop: `DEV_UI=interpreted`** before any
-  `dev.sh` command. `hydrus-gui` is then built with its `interpreted-ui`
-  feature on `generated/hydrus-gui-interpreted`: Slint's interpreter reads the
-  `.slint` files at run time, behind 4 MB of wrappers with the generated
-  types' names and methods, so the same Rust and the same tests build on it
-  unchanged and no UI crate is compiled (a `.slint` edit costs ~30 s through
-  to the test binary, not 2-6 minutes; a fresh container needs no
-  `dev.sh ui`). Use it to write and iterate; **CI, releases and the default
-  build use the compiled UI**, which is what counts. What differs:
+- Changed files include the branch diff from the merge base with
+  `origin/master`, staged and unstaged edits and untracked files. Workspace
+  manifest, lockfile, toolchain or Cargo config edits select all crates.
+  Formatting checks leave files untouched. Apply fixes with `cargo fmt --all`.
+- Pre-push selects edited integration test targets and matches GUI/model
+  modules by filename, including `_window.rs` and Slint files. A shared GUI
+  or model test helper change alone runs an About smoke test. Run additional
+  relevant filters for cross-crate changes or features that use other names.
+  `full` discovers targets through Cargo, including `tests/gui/main.rs`.
+- Test commands set `TZ=UTC` for the timestamp fixtures and unset `RUST_LOG`
+  so daemon tests see the default logging. These settings stay within the
+  command. `dev.sh run` keeps the caller's timezone and logging preferences.
+- **Run `scripts/dev.sh slint` after every Slint edit.**
+- **Local UI mode.** `dev.sh` defaults to `DEV_UI=interpreted`. Slint reads
+  the UI files at runtime through the wrappers in
+  `generated/hydrus-gui-interpreted`. Set `DEV_UI=compiled` to reproduce
+  the UI used by CI, releases and default Cargo builds. Interpreter details follow.
   - tests run about twice as slowly, and each test thread compiles the
     windows it opens (main.slint ~0.5 s, a dialog ~0.15 s);
   - a window keeps its file's compiled definition alive (main.slint's is
     ~150 MB), so a test holds 150-330 MB while it runs and the whole suite
     in one process peaks at ~5 GB (it passes; each test thread hands its
     freed memory back to the system as it ends, without which glibc's
-    arenas kept 14 GB). `dev.sh gui` with no filter and `dev.sh pre-push`
+    arenas kept 14 GB). `dev.sh gui` with no filter and `dev.sh full`
     run the GUI binary one process per test module there, which is faster,
     with logs in `target/gui-by-module/`. `HYDRUS_UI_LEAKS=1` names the
     windows that outlive each test (13 tests leave some, of their own
@@ -178,8 +192,8 @@ The GUI compiles locally; use it. Measured on a 4-core, 16 GB machine:
   because Cargo would otherwise compile the GUI crate alongside them and run out
   of memory. If you call Cargo directly, run `scripts/dev.sh ui` before
   building or testing `hydrus-gui`.
-- **Do not run the whole workspace's tests locally** unless you must: it can
-  fill a container's disk. CI runs them.
+- Check available disk space before `dev.sh full`. The workspace test
+  binaries can fill a container's disk.
 - `hydrus-workspace-hack` (managed by `cargo hakari`) unifies features so any
   `-p` selection reuses the same dependency builds. After adding or changing
   a dependency: `cargo hakari generate && cargo hakari manage-deps` (install
@@ -196,7 +210,7 @@ test, including the ~960 GUI tests), in parallel, ~25 minutes. A newer push
 cancels the older run on the same branch. Windows and macOS run only when
 dispatched by hand with `secondary_platforms`. Changes to the tracker
 (`docs/rust/tracking/`) or the scripts alone run `tracker.yml` instead: the
-tag check and a script parse, in seconds. Other docs run no CI.
+tag check, script parsing and local validation regression tests. Other docs run no CI.
 
 ## Several agents at once
 
@@ -222,11 +236,15 @@ agent's half-written test does not break the others' build: list new test
 modules in a gitignored `crates/hydrus-gui/tests/lane_<name>.rs` (with
 `#[path = "gui/<file>.rs"] mod <file>;` lines) instead of
 `tests/gui/main.rs`, and run `DEV_LANE=<name> scripts/dev.sh gui <filter>`.
-`docs/rust/history/2026-10-08-agent-brief.md` has the details.
+Lane-specific `lint` skips workspace formatting while other lanes are being
+edited. Both `pre-push` and `full` still check workspace formatting. The
+`test` and `full` commands ignore `DEV_LANE` and run the main GUI suite
+when testing `hydrus-gui`. See `docs/rust/history/2026-10-08-agent-brief.md` for
+more on shared checkouts.
 
 ## Commits
 
-- Small and self-contained, each passing `scripts/dev.sh pre-push`.
+- Keep commits small and self-contained. Run `scripts/dev.sh pre-push` on the batch.
 - Subject in the imperative, saying what the user gets, often "..., as the
   reference does". The body says what changed and which recording proves it.
 
