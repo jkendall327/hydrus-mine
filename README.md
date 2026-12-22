@@ -9,6 +9,8 @@ What it does so far:
 - **Runs the background work hydrus runs:** downloaders, subscriptions, thread watchers, import and export folders, the similar-files search and duplicates auto-resolution.
 - **A desktop client** (`hydrus-gui`), early, which runs `hydrus serve` while it is open: the last session's pages, search pages with autocomplete, sorting, a tag list and a thumbnail grid, a media viewer (video through mpv), and the duplicate filter, with the reference's comparison statements.
 
+Launch **hydrus-gui** without arguments to migrate an existing Hydrus v688 library or reopen a hydrus-rs library. For an offline review of which menu entries to keep or remove, open [Menu triage](tools/menu-triage/README.md).
+
 To try it, see [docs/rust/MIGRATING.md](docs/rust/MIGRATING.md). [docs/rust/DIFFERENCES.md](docs/rust/DIFFERENCES.md) lists where it knowingly behaves differently from hydrus, [docs/rust/ARCHITECTURE.md](docs/rust/ARCHITECTURE.md) explains how it is built, and [docs/rust/DECISIONS.md](docs/rust/DECISIONS.md) records what was decided and the roadmap.
 
 The rest of this README is hydrus's own.

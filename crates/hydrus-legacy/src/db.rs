@@ -407,9 +407,9 @@ fn cannot_create_wal_files(error: &LegacyError, db_dir: &Path) -> bool {
             .all(|(_, file)| !db_dir.join(format!("{file}-wal")).exists())
 }
 
-/// A SQLite `file:` URI for a path, percent-encoding anything that is not
+/// A SQLite `file:` URI for an absolute path, percent-encoding anything that is not
 /// safe in a URI path.
-fn sqlite_uri(path: &Path, mode: OpenMode) -> String {
+pub fn sqlite_uri(path: &Path, mode: OpenMode) -> String {
     let text = path.to_string_lossy().replace('\\', "/");
     // canonicalised Windows paths are "verbatim" (\\?\C:\...), which SQLite
     // does not understand

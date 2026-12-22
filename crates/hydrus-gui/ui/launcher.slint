@@ -1,0 +1,95 @@
+// The no-argument desktop entry point. No store or daemon is started here.
+import { Btn, Theme } from "@hydrus_ui_core";
+import { ProgressIndicator } from "std-widgets.slint";
+
+export component LauncherWindow inherits Window {
+    title: "hydrus-rs";
+    background: Theme.window;
+    preferred-width: 570px;
+    min-width: 460px;
+    in property <string> recent;
+    in property <string> source;
+    in property <string> destination;
+    in property <string> status;
+    in property <bool> failed;
+    in property <bool> busy;
+    in property <bool> finished;
+    callback choose-install();
+    callback choose-parent();
+    callback choose-store();
+    callback open-store();
+    callback migrate();
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 14px;
+        alignment: start;
+        Text {
+            text: root.finished ? "Your library is ready" : "hydrus-rs";
+            font-weight: 700; font-size: 24px; color: Theme.text;
+        }
+        if !root.finished: Text {
+            text: "Close Hydrus v688, then select its installation folder or the db folder inside it.";
+            wrap: word-wrap; color: Theme.text;
+        }
+        if !root.finished: HorizontalLayout {
+            spacing: 10px;
+            Btn {
+                text: "Choose Hydrus folder…"; enabled: !root.busy;
+                clicked => { root.choose-install(); }
+            }
+            Text {
+                text: root.source; overflow: elide; color: Theme.text;
+                horizontal-stretch: 1;
+            }
+        }
+        if root.destination != "": VerticalLayout {
+            spacing: 6px;
+            Text { text: "New library"; font-weight: 600; color: Theme.text; }
+            HorizontalLayout {
+                spacing: 10px;
+                Text {
+                    text: root.destination; color: Theme.text;
+                    wrap: char-wrap; horizontal-stretch: 1;
+                }
+                if !root.finished: Btn {
+                    text: "Change location…"; enabled: !root.busy;
+                    clicked => { root.choose-parent(); }
+                }
+            }
+        }
+        if !root.finished: Text {
+            text: "Migration builds a separate database and hardlinks media on each drive. Deleting a link keeps the original file. Edits to shared file contents affect both libraries.";
+            wrap: word-wrap; color: Theme.text;
+        }
+        if root.busy: ProgressIndicator { indeterminate: true; }
+        if root.status != "": Text {
+            text: root.status; wrap: word-wrap;
+            color: root.failed ? Theme.error : Theme.text;
+        }
+        if root.finished: Text {
+            text: "Opening the library resumes any enabled downloads, folder jobs and Client API service. Keep the old client closed.";
+            color: Theme.text; wrap: word-wrap;
+        }
+        if !root.busy: HorizontalLayout {
+            spacing: 10px;
+            if !root.finished: Btn {
+                text: "Open existing library…";
+                clicked => { root.choose-store(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            if !root.finished && root.source != "": Btn {
+                text: "Migrate library"; primary: true;
+                clicked => { root.migrate(); }
+            }
+            if root.finished || (root.recent != "" && root.source == ""): Btn {
+                text: root.finished ? "Open library" : "Open last library"; primary: true;
+                clicked => { root.open-store(); }
+            }
+        }
+        if !root.finished && root.recent != "" && root.source == "": Text {
+            text: root.recent; wrap: char-wrap; color: Theme.text;
+            horizontal-alignment: right;
+        }
+    }
+}

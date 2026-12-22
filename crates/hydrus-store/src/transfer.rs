@@ -34,6 +34,23 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Result, StoreError};
 use crate::settings::{self, Setting};
 
+/// Copy custom assets from a legacy installation into a new store.
+pub fn copy_assets(from: &Path, to: &Path) -> std::io::Result<u64> {
+    std::fs::create_dir_all(to)?;
+    let mut copied = 0;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copied += copy_assets(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+            copied += 1;
+        }
+    }
+    Ok(copied)
+}
+
 /// How to bring media files across.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TransferMode {
