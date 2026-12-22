@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu triage · hydrus-rs</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="menus.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <button id="shade" aria-label="Close menu tree"></button>
+  <aside id="sidebar" aria-label="Menu tree">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true" class="brand-mark">
+        <path fill="#47ddbf" d="M18 1 35 10 18 19 1 10Z"/>
+        <path fill="#28baaa" d="M1 18 7 15 18 21 29 15 35 18 18 27Z"/>
+        <path fill="#21988f" d="M1 26 7 23 18 29 29 23 35 26 18 35Z"/>
+      </svg>
+      hydrus-rs
+      <button id="collapse" title="Collapse all menus" aria-label="Collapse all menus" data-icon="collapse"></button>
+    </div>
+    <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Find a menu entry…" aria-label="Find a menu entry"><kbd>/</kbd></label>
+    <nav id="tree" aria-label="Browse menu entries"></nav>
+    <button id="keys"><i data-icon="keyboard"></i>Keyboard shortcuts<kbd>?</kbd></button>
+  </aside>
+  <main>
+    <header>
+      <button id="browse" aria-label="Browse menus" data-icon="menu"></button>
+      <h1>Menu triage</h1>
+      <span id="saved" role="status" title="Saved in this browser on this device"><i data-icon="saved"></i>Saved locally</span>
+      <button id="import" class="outline" title="Import decisions"><i data-icon="upload"></i>Import</button>
+      <input hidden type="file" id="file" accept=".json,application/json">
+      <button id="export" class="dark"><i data-icon="download"></i>Export<span>decisions</span></button>
+    </header>
+    <div class="content">
+      <div id="warning" role="alert" hidden></div>
+      <section aria-label="Review progress" class="progress">
+        <div class="row"><h2>Review progress</h2><span id="counter"></span></div>
+        <div id="track"></div>
+        <div id="filters" aria-label="Filter by decision"></div>
+      </section>
+      <section id="review" aria-label="Current menu entry">
+        <div class="row toolbar">
+          <span id="position"></span>
+          <button id="undo" title="Undo last decision (Z)"><i data-icon="undo"></i>Undo</button>
+          <button id="prev" class="outline" title="Previous entry (←)" aria-label="Previous entry" data-icon="left"></button>
+          <button id="next" class="outline" title="Next entry (→)" aria-label="Next entry" data-icon="right"></button>
+        </div>
+        <article>
+          <div class="row path-row">
+            <div id="path"></div>
+            <button id="batch" title="Decide remaining entries in this menu" aria-label="Decide remaining entries in this menu" data-icon="more"></button>
+          </div>
+          <div class="card">
+            <div class="row identity">
+              <div id="symbol"></div>
+              <div><h3 id="title" aria-live="polite"></h3><div id="metadata"></div></div>
+            </div>
+            <div id="choices" class="decisions">
+              <button data-choice="keep"><i data-icon="check"></i>Keep<kbd>K</kbd></button>
+              <button data-choice="remove"><i data-icon="cross"></i>Remove<kbd>R</kbd></button>
+              <button data-choice="later"><i data-icon="clock"></i>Later<kbd>L</kbd></button>
+            </div>
+            <label for="notes" class="row"><i data-icon="pencil"></i>Notes<span>Optional</span><kbd>N</kbd></label>
+            <textarea id="notes" rows="3" placeholder="Add a reason, an exception, or a reminder…"></textarea>
+            <div class="row footer">
+              <label><input type="checkbox" id="auto" checked>Auto-advance</label>
+              <button id="clear">Clear decision</button>
+              <button id="skip">Skip<i data-icon="skip"></i></button>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section hidden id="empty">
+        <i data-icon="stack"></i>
+        <h2></h2>
+        <button class="outline" id="undo-empty">Undo last decision</button>
+        <button class="outline" id="all">Show all entries</button>
+      </section>
+      <section id="upcoming"><h2>Up next</h2><div id="queue"></div></section>
+    </div>
+  </main>
+  <dialog id="dialog">
+    <form method="dialog"><button aria-label="Close" data-icon="cross"></button></form>
+    <h2></h2>
+    <div id="details"></div>
+  </dialog>
+</body>
+</html>
