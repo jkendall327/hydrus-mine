@@ -300,11 +300,11 @@ fn attach_read_only(conn: &Connection, path: &Path, alias: &str) -> Result<()> {
         )));
     }
     let mode = if has_wal(path) {
-        "mode=ro"
+        hydrus_legacy::OpenMode::Shared
     } else {
-        "mode=ro&immutable=1"
+        hydrus_legacy::OpenMode::Immutable
     };
-    let uri = format!("file:{}?{mode}", path.display());
+    let uri = hydrus_legacy::db::sqlite_uri(&std::path::absolute(path)?, mode);
     conn.execute(&format!("ATTACH DATABASE ?1 AS {alias}"), [uri])?;
     Ok(())
 }
@@ -1745,14 +1745,7 @@ pub(crate) mod tests {
     /// autocomplete caches. Returns how many rows were compared.
     fn compare_counts_with_reference(source: &Path, dest: &Path) -> usize {
         let conn = Connection::open(dest).unwrap();
-        conn.execute(
-            "ATTACH DATABASE ?1 AS ref",
-            [format!(
-                "file:{}?mode=ro&immutable=1",
-                source.join("client.caches.db").display()
-            )],
-        )
-        .unwrap();
+        attach_read_only(&conn, &source.join("client.caches.db"), "ref").unwrap();
         let rows = |sql: &str| -> Vec<(i64, i64, i64)> {
             conn.prepare(sql)
                 .unwrap()

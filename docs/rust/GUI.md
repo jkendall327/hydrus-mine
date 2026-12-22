@@ -6,6 +6,11 @@ and how we mean to go about it.
 
 ## Where it stands
 
+Launching `hydrus-gui` without a store opens a library picker. It remembers
+the last library you migrated or opened through the picker. Select a closed
+Hydrus v688 installation to [migrate it](MIGRATING.md) into a new library.
+You can review the result before starting any background work.
+
 `hydrus-gui <store>` opens the last session (the one a migration brings
 over from hydrus), or a single search page if there is none, its tabs named
 as hydrus names them (each page's name, elided to the longest hydrus's

@@ -5,7 +5,28 @@ it. Your old install is never modified (unless you ask for `--files move`),
 so you can import, try it out, delete the new store and import again as often
 as you like.
 
-## Steps
+## Using the desktop app
+
+1. Close Hydrus v688 cleanly and connect all its media drives. Keep a backup.
+2. Double-click **hydrus-gui**. Keep the **hydrus** executable beside it.
+   If you need to build them, see step 2 below.
+3. Click **Choose Hydrus folder…** and select the installation or its database
+   directory. The picker suggests a new sibling folder called `hydrus-rs`,
+   adding a number if needed. **Change location…** picks a different parent.
+4. Click **Migrate library**. Keep Hydrus closed until it finishes. The new
+   database needs its own space. Media and thumbnails get hardlinks on their
+   original drives. On other drives a new folder ending in `-hydrus-rs` is
+   created beside the original media folder. Deleting a link leaves the other
+   link intact. Editing file contents in place affects both libraries.
+5. Check any conversion warnings in `migration-warnings.txt` in the new
+   library. **Open library** starts the usual password and session flow.
+   Enabled downloads, folder jobs and the Client API can resume, so keep
+   the original client closed while using the new one.
+
+Next time, choose **Open last library** or use **Open existing library…**
+and select the folder containing `hydrus.db`.
+
+## Building and using the command line
 
 1. Update the old client to v688 and close it cleanly.
 2. Build hydrus-rs. Install Rust with [rustup](https://rustup.rs) (the

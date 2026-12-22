@@ -1,7 +1,8 @@
-//! `hydrus-gui <store>`: the desktop client over a hydrus-rs store.
+//! `hydrus-gui [store]`: the desktop client over a hydrus-rs store.
+
+mod launcher;
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -17,20 +18,27 @@ use hydrus_store::Store;
 use hydrus_store::settings::ClientApiStatus;
 
 fn main() -> Result<()> {
-    // (an option, such as --help, is not a store to make)
-    let dir: PathBuf = std::env::args_os()
-        .nth(1)
-        .filter(|arg| !arg.to_string_lossy().starts_with('-'))
-        .ok_or_else(|| anyhow!("usage: hydrus-gui <store directory>"))?
-        .into();
-    // every panic, on any thread, goes to the store's crash log
+    let arg = std::env::args_os().nth(1);
+    if arg
+        .as_ref()
+        .is_some_and(|s| s.to_string_lossy().starts_with('-'))
+    {
+        anyhow::bail!("usage: hydrus-gui [store directory]");
+    }
+    hydrus_gui::session_autosave::install_activity_backend()
+        .context("initializing desktop input activity")?;
+    let (store, open_guard) = if let Some(dir) = arg {
+        open_store(std::path::Path::new(&dir))?
+    } else if let Some(opened) = launcher::choose()? {
+        opened
+    } else {
+        return Ok(());
+    };
+    let dir = store.dir().to_owned();
     hydrus_core::crash_log::install(&dir, "hydrus-gui");
-    let (store, open_guard) = open_store(&dir)?;
     let lock: LockPassword = store
         .read(hydrus_store::settings::get)
         .context("reading the lock password")?;
-    hydrus_gui::session_autosave::install_activity_backend()
-        .context("initializing desktop input activity")?;
     let run = hydrus_gui::session_startup::Run::begin(store.dir())
         .context("recording the running client")?;
     let bad = run.bad();
@@ -99,7 +107,7 @@ fn main() -> Result<()> {
     drop(open_guard);
     // File > restart: start again, now this client has let go of the store
     let exe = std::env::current_exe().context("finding this program to restart it")?;
-    hydrus_gui::client_exit::relaunch_if_requested(&exe, std::env::args_os().skip(1))
+    hydrus_gui::client_exit::relaunch_if_requested(&exe, [dir.into_os_string()])
         .context("restarting the client")?;
     Ok(())
 }

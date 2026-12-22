@@ -4,6 +4,16 @@ hydrus-rs matches the reference implementation's observable behaviour except
 where listed here. Each entry says what differs, why, and how it is checked.
 Add to this file in the same change that introduces a difference.
 
+## Desktop library picker
+
+With no store argument, hydrus-rs offers migration from a closed v688
+installation or a choice of native library. The picker uses hardlinks only,
+builds a new database and waits for an explicit open before starting the
+normal unlock and session flow. It records the last library path in
+`$XDG_CONFIG_HOME/hydrus-rs/last-library` (default `~/.config/hydrus-rs`).
+The launcher tests use the basic reference fixture and exercise failed
+transfers, destination collisions, cancellation and opening the new store.
+
 ## Search predicate parsing (`hydrus-search`)
 
 Checked by `crates/hydrus-search/tests/reference_parity.rs` against
