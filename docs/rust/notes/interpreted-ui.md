@@ -1,6 +1,6 @@
 # The interpreted UI (2026-12-10)
 
-`DEV_UI=interpreted scripts/dev.sh ...` builds `hydrus-gui` on Slint's
+`scripts/dev.sh` defaults to building `hydrus-gui` on Slint's
 interpreter instead of the six generated UI crates. It exists because the
 compiled UI made the local loop too slow to work in: a `.slint` edit cost 2-6
 minutes and several gigabytes before any test ran. It is for writing and
@@ -71,7 +71,8 @@ call `crate::live` (`src/live.rs`) instead of Slint's live-preview module:
 the six crates, `interpreted` re-exports `hydrus-gui-interpreted`. `hydrus-gui`
 passes them on as `compiled-ui` and `interpreted-ui`. `dev.sh` adds
 `--no-default-features --features interpreted-ui` when `DEV_UI=interpreted`
-and skips `dev.sh ui`.
+(the local default). `DEV_UI=compiled` selects the compiled UI. The explicit
+`dev.sh ui` command always builds the generated crates for CI and local use.
 
 The crate is not named `hydrus-gui-ui-*` because `dev.sh`, `rust.yml` and
 `release.yml` build every `generated/hydrus-gui-ui-*` directory by name.
@@ -159,7 +160,7 @@ windows).
 
 ### One process or one per module
 
-`dev.sh gui` (no filter) and `dev.sh pre-push` run the GUI binary one process
+`dev.sh gui` (no filter) and `dev.sh full` run the GUI binary one process
 per test module on the interpreted UI, four at a time, with each module's
 output in `target/gui-by-module/`. That was needed for memory and no longer
 is; it stays because it is faster (798 s against 985 s in one process). A
