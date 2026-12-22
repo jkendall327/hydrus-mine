@@ -5,11 +5,12 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 async function test(browser) {
-  const page = await browser.newPage();
+  const context = await browser.newContext();
+  const page = await context.newPage();
   const errors = [];
   page.setDefaultTimeout(5000);
   page.on("pageerror", error => errors.push(error.message));
-  await page.route("**/*", route => {
+  await context.route("**/*", route => {
     const name = new URL(route.request().url()).pathname.slice(1) || "index.html";
     if (!["index.html", "app.js", "style.css", "menus.js"].includes(name)) return route.abort();
     return route.fulfill({ path: path.join(__dirname, name) });
@@ -20,12 +21,17 @@ async function test(browser) {
   assert.equal(await title(), "Import files…");
   assert(await page.evaluate(() => entries.length === catalogue.size && entries.every(row =>
     row.path.length >= 2 && row.path.every(Boolean) && row.command)));
+  const other = await context.newPage();
+  await other.goto(page.url());
   const note = "Keep K, remove R, later L\n<test> 🦊";
   await page.fill("#notes",note);
   await page.keyboard.press("Escape");
   await page.keyboard.press("k");
   assert.equal(await count(),1);
   assert.equal(await title(),"Import folders");
+  await other.click("#next");
+  assert.match(await other.textContent("#warning"), /another tab/);
+  await other.close();
   await page.reload();
   assert.equal(await title(),"Import folders");
   await page.click("#prev");

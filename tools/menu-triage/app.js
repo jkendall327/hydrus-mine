@@ -65,6 +65,7 @@ const historyStack = [];
 let current = entries[0];
 let filter = "";
 let storageOK = true;
+let lastSaved = null;
 
 function warn(message) {
   $("warning").textContent = message;
@@ -82,8 +83,18 @@ function snapshot() {
 }
 function save() {
   if (!storageOK) return;
-  try { localStorage.setItem(format, JSON.stringify(snapshot())); }
-  catch { storageFailure(); }
+  try {
+    // Navigation also saves the cursor. A stale tab must never replace newer reviews.
+    if (localStorage.getItem(format) !== lastSaved) {
+      storageOK = false;
+      $("saved").textContent = "Unsaved";
+      warn("Progress changed in another tab. Saving here is paused. Export any changes you want to keep before reloading.");
+      return;
+    }
+    const value = JSON.stringify(snapshot());
+    localStorage.setItem(format, value);
+    lastSaved = value;
+  } catch { storageFailure(); }
 }
 
 // Never identify an entry by its position. A regenerated tree may reorder or
@@ -109,8 +120,8 @@ function restore({ records, cursor, auto }) {
   historyStack.length = 0;
 }
 try {
-  const saved = localStorage.getItem(format);
-  if (saved) restore(decode(saved));
+  lastSaved = localStorage.getItem(format);
+  if (lastSaved) restore(decode(lastSaved));
 } catch { storageFailure(); }
 
 function status(row) { return reviews.get(row.id)?.choice || "pending"; }

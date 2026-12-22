@@ -18,6 +18,8 @@ desktop client.
   be cleared, and moving the HTML file can give it a new storage area.
   Use **Export decisions** to back up your work or share it for planning.
   **Import** previews the number of matching records before merging.
+- If another tab saves progress, this tab pauses saving and shows a warning.
+  Export any unsaved work before reloading to pick up the latest decisions.
 
 ## Using the results
 
