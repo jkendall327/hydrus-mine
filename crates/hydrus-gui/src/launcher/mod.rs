@@ -318,6 +318,39 @@ mod tests {
     }
 
     #[test]
+    fn clean_rollback_journals_are_allowed_but_recovery_must_happen_in_hydrus() {
+        let source = hydrus_testkit::legacy_fixture("basic");
+        let db = source.path();
+        let journal = db.join("client.master.db-journal");
+        fs::write(&journal, []).unwrap();
+        assert!(migration::database(db).is_ok());
+        let mut pages = [1u8; 1024];
+        pages[..28].fill(0);
+        fs::write(&journal, pages).unwrap();
+        assert!(migration::database(db).is_ok());
+        pages[0] = 0xd9;
+        fs::write(&journal, pages).unwrap();
+        assert!(migration::database(db).is_err());
+        assert_eq!(fs::read(journal).unwrap(), pages);
+    }
+
+    #[test]
+    fn missing_original_prevents_publication_even_when_the_media_root_exists() {
+        let root = tempfile::tempdir().unwrap();
+        let source = hydrus_testkit::legacy_fixture("basic");
+        let db = source.path();
+        let dest = root.path().join("hydrus-rs");
+        fs::rename(db.join("client_files/f03"), db.join("offline")).unwrap();
+        let failure = migration::migrate(db, &dest, |_| {}).unwrap_err();
+        assert!(
+            failure.to_string().contains("Missing original"),
+            "{failure:#}"
+        );
+        assert!(!dest.exists());
+        assert!(db.join("offline").is_dir());
+    }
+
+    #[test]
     fn failed_linking_does_not_publish_a_library_pointing_at_the_source() {
         let root = tempfile::tempdir().unwrap();
         let source = hydrus_testkit::legacy_fixture("basic");

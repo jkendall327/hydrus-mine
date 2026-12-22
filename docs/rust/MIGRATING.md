@@ -23,6 +23,10 @@ as you like.
    Enabled downloads, folder jobs and the Client API can resume, so keep
    the original client closed while using the new one.
 
+If a local original is missing, the migration stops before publishing the
+library. Reconnect the drive or restore the file in Hydrus, close Hydrus
+again and retry.
+
 Next time, choose **Open last library** or use **Open existing library…**
 and select the folder containing `hydrus.db`.
 

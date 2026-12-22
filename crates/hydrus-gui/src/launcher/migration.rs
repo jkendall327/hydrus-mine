@@ -1,12 +1,31 @@
 //! Only publish hydrus.db after its storage locations have been redirected.
 //! A partially imported database still points at the original media.
 use std::fs;
+use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
+use hydrus_core::{Mime, Sha256};
 use hydrus_legacy::{LegacyDb, OpenMode, OpenOptions, db::DATABASE_FILES};
 use hydrus_store::store::DB_FILE_NAME;
 use hydrus_store::transfer::{TransferMode, transfer_media};
+
+// SQLite can leave an empty rollback journal (TRUNCATE) or invalidate
+// the 28-byte header (PERSIST) when closing a healthy database.
+fn inactive_journal(path: &Path) -> std::io::Result<bool> {
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(true),
+        Err(e) => return Err(e),
+    };
+    let size = file.metadata()?.len();
+    if size < 28 {
+        return Ok(size == 0);
+    }
+    let mut header = [0; 28];
+    file.read_exact(&mut header)?;
+    Ok(header == [0; 28])
+}
 
 /// Accept either the installation or a custom database directory.
 pub(super) fn database(folder: &Path) -> Result<PathBuf> {
@@ -23,12 +42,11 @@ pub(super) fn database(folder: &Path) -> Result<PathBuf> {
             dir.join(name).is_file(),
             "Missing {name}. Choose a complete Hydrus database."
         );
-        for suffix in ["-wal", "-journal"] {
-            ensure!(
-                !dir.join(format!("{name}{suffix}")).try_exists()?,
-                "Close Hydrus cleanly before migrating. If it crashed, reopen and close it first."
-            );
-        }
+        ensure!(
+            !dir.join(format!("{name}-wal")).try_exists()?
+                && inactive_journal(&dir.join(format!("{name}-journal")))?,
+            "Close Hydrus cleanly before migrating. If it crashed, reopen and close it first."
+        );
     }
     ensure!(
         !dir.join("client_running").try_exists()?,
@@ -137,11 +155,51 @@ fn build(source: &Path, dest: &Path, progress: impl Fn(&str)) -> Result<String> 
     progress("Creating hardlinks for media and thumbnails…");
     let media = transfer_media(&staging, &dest.join("client_files"), TransferMode::Hardlink)
         .context("Linking media. Check that each drive supports hardlinks and has free space")?;
-    fs::rename(staging, dest.join(DB_FILE_NAME))?;
+    progress("Checking the linked originals…");
+    let publish = verify_originals(&staging).and_then(|()| {
+        fs::rename(staging, dest.join(DB_FILE_NAME)).context("Publishing the library")
+    });
+    if let Err(error) = publish {
+        // Only directories newly created by this transfer. The caller cleans
+        // up the library itself, but other drives have sibling directories.
+        for path in &media.destinations {
+            if !path.starts_with(dest) {
+                fs::remove_dir_all(path)
+                    .with_context(|| format!("Cleaning up {}", path.display()))?;
+            }
+        }
+        return Err(error);
+    }
     Ok(format!(
         "Linked {} files across {} storage locations.{}",
         media.files,
         media.destinations.len(),
         details
     ))
+}
+
+// An unmounted drive may leave an empty directory behind. Counting links
+// alone would also count thumbnails, hiding missing originals.
+fn verify_originals(staging: &Path) -> Result<()> {
+    let conn =
+        rusqlite::Connection::open_with_flags(staging, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let storage = hydrus_store::storage::FileStorage::load(&conn)?;
+    let services = hydrus_store::services::ServiceRegistry::load(&conn)?;
+    let local = hydrus_store::content::DomainRoles::new(&services)?.local_file_storage;
+    let mut stmt = conn.prepare(
+        "SELECT h.sha256, f.mime FROM file_domain_current d JOIN hashes h USING (hash_id)
+         LEFT JOIN files f USING (hash_id) WHERE d.service_id = ?1",
+    )?;
+    let mut rows = stmt.query([local])?;
+    while let Some(row) = rows.next()? {
+        let hash = Sha256::from_slice(row.get_ref(0)?.as_blob()?)?;
+        let mime = Mime::from_code(row.get(1)?).context("Unknown media type")?;
+        ensure!(
+            storage
+                .expected_file_path(&hash, mime)
+                .is_some_and(|p| p.is_file()),
+            "Missing original {hash}. Check that all media drives are connected and the file exists in Hydrus, then try again."
+        );
+    }
+    Ok(())
 }
